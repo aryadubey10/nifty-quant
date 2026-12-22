@@ -39,10 +39,10 @@
   };
   const initial = { ...base, start: monthAgo() };
   const PRESETS = {
-    "Plan: S2, ten shares, monthly": {},
+    [`Plan: S2, ${base.n_hold} shares, every ${base.rebalance}`]: {},
     "Plan: S1, NIFTYBEES trend": { strategy: "S1", cash: doc.config.account.paper_s1_cash },
     "S0, buy NIFTYBEES and hold": { strategy: "S0", cash: doc.config.account.paper_s1_cash },
-    "S2, changed every week": { rebalance: "week" },
+    ...Object.fromEntries(["month", "week", "day"].filter((r) => r !== base.rebalance).map((r) => [`S2, deciding every ${r}`, { rebalance: r }])),
     "S2 with stops: −6%, trail after +12%": { exits: true },
     "S2 with the bear's veto": { bear_veto: 3 },
   };
@@ -367,14 +367,14 @@
     const names = { n_hold: "portfolio.n_hold", keep_rank: "portfolio.keep_rank", max_swaps: "portfolio.max_swaps", rebalance_band: "portfolio.rebalance_band",
       regime_days: "portfolio.regime_days", regime_exposure: "portfolio.regime_exposure", exits: "exits.enabled", stop_loss: "exits.stop_loss",
       trail_start: "exits.trail_start", trail: "exits.trail", slippage: "fills.slippage", use_limits: "fills.use_limits", limit_stock: "fills.limit_stock",
-      bear_veto: "desk.bear_veto", safety: "safety.enabled" };
+      bear_veto: "desk.bear_veto", safety: "safety.enabled", rebalance: "portfolio.decide" };
     const parts = Object.keys(names).filter((k) => settings[k] !== base[k]).map((k) => `--set ${names[k]}=${settings[k]}`);
-    return `quant research trial --proposal P006 --what "describe the change" ${parts.join(" ")}`.trim();
+    return `quant research trial --proposal P008 --what "describe the change" ${parts.join(" ")}`.trim();
   }
   async function copyCommand() {
     const text = command(), tell = (m) => { $("copied").textContent = m; };
     if (!text.includes("--set")) { tell("Nothing to test: no setting that “quant research trial” can change differs from the plan."); return; }
-    try { await navigator.clipboard.writeText(text); tell("Copied. It tests these settings on 2015 to 2021 and logs the result. How often it decides, and S0 or S1, can't be tested this way."); }
+    try { await navigator.clipboard.writeText(text); tell("Copied. It tests these settings on 2015 to 2021 and logs the result. S0 and S1 can't be tested this way."); }
     catch { tell(text); }
   }
 

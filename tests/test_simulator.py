@@ -1,4 +1,5 @@
 """The browser engine must give the same answers as the Python engine."""
+import copy
 import json
 import shutil
 import subprocess
@@ -13,7 +14,7 @@ from quant import ETF, engine
 from quant.bear import Bear, Veto, rsi
 from quant.portfolio import s0, s1, s2
 from quant.research import HoldoutError
-from quant.simexport import build_data, build_page
+from quant.simexport import add_check, build_data, build_page
 
 NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
@@ -85,6 +86,21 @@ def test_same_result_as_python(data, doc, browser, k):
     assert [tuple(s) for s in js["skipped"]] == [(row(d), c) for d, c in py.skipped]
     if settings.get("cash", 1) and k != len(CASES) - 1:
         assert js["fills"]
+
+
+@needs_node
+def test_the_page_opens_with_the_plans_own_decision_days(data, browser, tmp_path):
+    """[portfolio] decide sets the page's starting choice and the run Python checks it against."""
+    weekly = copy.copy(data)
+    weekly.cfg = data.cfg.with_values({"portfolio.decide": "week"})
+    doc = build_data(weekly, START, END, "made up")
+    add_check(doc, weekly)
+    path = tmp_path / "in.json"
+    path.write_text(json.dumps({"doc": doc, "cases": [{}]}))
+    r = subprocess.run([NODE, str(PROJECT / "tests/parity.js"), str(path)], capture_output=True, text=True, timeout=60)
+    (page,), want = json.loads(r.stdout)["runs"], doc["check"][0]
+    assert (len(page["fills"]), page["equity"][-1]) == (want["fills"], pytest.approx(want["end"], abs=0.01))
+    assert page["fills"] == browser["runs"][1]["fills"] != browser["runs"][0]["fills"]        # weekly, not monthly
 
 
 @needs_node

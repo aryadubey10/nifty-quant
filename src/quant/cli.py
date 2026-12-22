@@ -339,16 +339,15 @@ def research_scout(p: Project, a) -> int:
 def research_compare(p: Project, a) -> int:
     """S0, S1, S2 and plain comparisons over the development years. Changes no setting, so it is not a trial."""
     from . import metrics
-    from .research import backtest_etf, backtest_s2, equal_weight, momentum_scores, summary, walk_forward
+    from .research import backtest_etf, backtest_s2, equal_weight, momentum_scores, s2_walk, summary
     cfg, data = p.cfg, p.data(p.cfg.dev_end)
     index, m, cash = p.index(data.market), data.market, p.cfg.account.paper_s2_cash
-    k = cfg.model_params("1m")
-    walk = walk_forward(data, "1m", k["half_life_years"], k["lambda_rel"], date.min, cfg.dev_end)
-    start, end = min(walk.scores), len(m.days) - 1
+    _, scores = s2_walk(data, cfg, date.min, cfg.dev_end)
+    start, end = min(scores), len(m.days) - 1
     first = max(i for i, d in enumerate(m.days) if d < date(2015, 1, 1))
-    runs = {f"S2 since {m.days[start]}": backtest_s2(data, cfg, walk.scores, cash),
-            "S2 with safety rules": backtest_s2(data, cfg, walk.scores, cash, safety=True),
-            "S2 rules, plain momentum": backtest_s2(data, cfg, momentum_scores(data, sorted(walk.scores)), cash),
+    runs = {f"S2 since {m.days[start]}": backtest_s2(data, cfg, scores, cash),
+            "S2 with safety rules": backtest_s2(data, cfg, scores, cash, safety=True),
+            "S2 rules, plain momentum": backtest_s2(data, cfg, momentum_scores(data, sorted(scores)), cash),
             "S0 same years": backtest_etf(data, cfg, "S0", start, cash), "S1 same years": backtest_etf(data, cfg, "S1", start, cash),
             f"S0 since {m.days[first]}, ₹10,000": backtest_etf(data, cfg, "S0", first, 10_000.0),
             f"S1 since {m.days[first]}, ₹10,000": backtest_etf(data, cfg, "S1", first, 10_000.0)}

@@ -1,4 +1,5 @@
 """Features, labels, the model and the walk through time. Mostly: does anything see the future?"""
+import copy
 from datetime import date
 
 import numpy as np
@@ -107,18 +108,42 @@ def test_the_error_of_a_score_shrinks_as_evidence_grows():
 
 
 # --- walking through time
+def with_setting(data, name, value):
+    """The same made-up market, with one setting changed."""
+    other = copy.copy(data)
+    other.cfg = data.cfg.with_values({name: value})
+    return other
+
+
+def with_learning(data, learn):
+    return with_setting(data, "model.1m.learn", learn)
+
+
+def test_how_often_s2_decides_is_a_setting(data):
+    a, b = data.month_ends[-4], data.month_ends[-1]
+    rows = lambda decide: with_setting(data, "portfolio.decide", decide).decision_rows(a, b)
+    assert rows("month") == data.month_ends[-4:]
+    assert rows("week") == [i for i in data.steps["1w"] if a <= i <= b] and len(rows("week")) > 10
+    assert rows("day") == list(range(a, b + 1))
+    with pytest.raises(ValueError, match="month, week or day"):
+        rows("fortnight")
+
+
+@pytest.mark.parametrize("learn", ["steps", "daily"])
 @pytest.mark.parametrize("horizon", ["1d", "1w", "1m", "1y"])
-def test_no_batch_is_learned_before_its_result_is_known(data, horizon):
-    learner = Learner(data, horizon, 0.0, 0.1)
-    for i in data.steps[horizon]:
+def test_no_batch_is_learned_before_its_result_is_known(data, horizon, learn):
+    learner = Learner(data, horizon, 0.0, 0.1, learn=learn)
+    for i in range(len(data.market.days)):
         learner.learn_upto(i)
     assert len(learner.log) > 3
     for batch, when in learner.log:
-        assert data.known_at(horizon, batch) <= when and when > batch
+        assert data.known_at(horizon, batch, learner.daily) <= when and when > batch
 
 
-def test_scores_do_not_change_when_the_future_is_removed(world, cfg, data):
-    cut = open_dataset(cfg, date(2021, 5, 14), world)
+@pytest.mark.parametrize("learn", ["steps", "daily"])
+def test_scores_do_not_change_when_the_future_is_removed(world, cfg, learn):
+    c = cfg.with_values({"model.1m.learn": learn})
+    data, cut = open_dataset(c, date(2022, 3, 16), world), open_dataset(c, date(2021, 5, 14), world)
     for h in ("1d", "1m"):
         rows = [i for i in cut.steps[h] if cut.market.days[i] >= date(2021, 3, 1)]
         a = walk_forward(data, h, 0.0, 0.1, date.min, date.max, rows).scores
@@ -128,14 +153,64 @@ def test_scores_do_not_change_when_the_future_is_removed(world, cfg, data):
             pd.testing.assert_series_equal(a[i], b[i])
 
 
-def test_a_frozen_model_stops_changing(data):
+@pytest.mark.parametrize("learn", ["steps", "daily"])
+def test_a_frozen_model_stops_changing(data, learn):
     stop = date(2021, 6, 30)
-    learner = Learner(data, "1m", 0.0, 0.1, freeze_after=stop)
+    learner = Learner(data, "1m", 0.0, 0.1, freeze_after=stop, learn=learn)
     learner.learn_upto(data.market.row[date(2021, 7, 30)])
     then = learner.model.weights()
     learner.learn_upto(len(data.market.days) - 1)
     np.testing.assert_array_equal(then, learner.model.weights())
-    assert data.known_at("1m", learner.log[-1][0]) <= data.market.row[stop]
+    assert data.known_at("1m", learner.log[-1][0], learner.daily) <= data.market.row[stop]
+
+
+# --- learning from every day, not only from week-ends and month-ends
+@pytest.mark.parametrize("horizon,wait", [("1d", 2), ("1w", 5), ("1m", 21), ("1y", 252)])
+def test_learning_every_day_leaves_out_only_results_that_do_not_exist_yet(data, horizon, wait):
+    last = len(data.market.days) - 1
+    learner = Learner(data, horizon, 0.0, 0.1, learn="daily")
+    learner.learn_upto(last)
+    learned = [row for row, _ in learner.log]
+    assert learned == list(range(learned[0], last - wait + 1))          # no day skipped, up to the newest complete result
+    assert learned[0] == min(i for i in range(last) if len(data.x(i)) > 1)
+
+
+def test_an_every_day_month_lesson_runs_21_trading_days(data):
+    m, i = data.market, 900
+    y = data.y("1m", i, daily=True)
+    raw = pd.Series({c: m.last_close[i + 21, m.col[c]] / m.O[i + 1, m.col[c]] - 1 for c in y.index})
+    pd.testing.assert_series_equal(y, raw - raw.mean())
+    assert len(y) > 10 and data.y("1m", len(m.days) - 21, daily=True) is None
+
+
+def test_learning_every_day_scores_the_same_days(data, short_warm_up):
+    """More lessons are not more months of evidence, so the first score comes no sooner. This also
+    lets the two ways of learning be compared on exactly the same month-ends."""
+    a, b = (walk_forward(with_learning(data, learn), "1m", 0.0, 0.1, date.min, date.max) for learn in ("steps", "daily"))
+    assert a.scores.keys() == b.scores.keys() and len(a.scores) > 10
+    assert list(a.ic.index) == list(b.ic.index) and not a.ic.equals(b.ic)
+    assert b.learner.model.batches > 15 * a.learner.model.batches
+
+
+def test_overlapping_lessons_do_not_make_the_model_look_surer(data, short_warm_up):
+    """Two month-long lessons that start a day apart share 20 of their 21 days. Counting them as
+    separate evidence would make every score look about 4.6 times surer than it is."""
+    row = data.month_ends[-3]
+    steps, daily = (walk_forward(with_learning(data, learn), "1m", 0.0, 0.1, date.min, date.max, [row]).errors[row]
+                    for learn in ("steps", "daily"))
+    assert 0.6 < (daily / steps).median() < 1.6
+
+
+def test_a_half_life_means_the_same_time_however_often_the_model_learns(data):
+    assert Learner(data, "1m", 2.0, 0.1, learn="steps").model.decay == pytest.approx(0.5 ** (1 / 24))
+    assert Learner(data, "1m", 2.0, 0.1, learn="daily").model.decay == pytest.approx(0.5 ** (1 / 504))
+
+
+def test_the_way_of_learning_comes_from_the_settings_and_a_typing_mistake_is_refused(data, cfg):
+    assert not Learner(with_learning(data, "steps"), "1m", 0.0, 0.1).daily
+    assert Learner(with_learning(data, "daily"), "1m", 0.0, 0.1).daily
+    with pytest.raises(ValueError, match="daily"):
+        Learner(data, "1m", 0.0, 0.1, learn="dayly")
 
 
 def test_walk_finds_a_signal_that_was_planted(world, cfg):

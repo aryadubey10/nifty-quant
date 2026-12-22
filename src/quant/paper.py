@@ -41,7 +41,7 @@ def decider(data: Dataset, strategy: str, rows: list[int], root: Path) -> Decide
 def decision_rows(data: Dataset, strategy: str, start: int, end: int) -> list[int]:
     if strategy == "S1":
         return list(range(start, end + 1))
-    return [i for i in data.month_ends if start <= i <= end]
+    return data.decision_rows(start, end)
 
 
 def step(data: Dataset, account: str, root: Path, actions: list[Action]) -> Engine:
@@ -50,7 +50,7 @@ def step(data: Dataset, account: str, root: Path, actions: list[Action]) -> Engi
     path, end = root / f"state/{account}.json", len(m.days) - 1
     saved = json.loads(path.read_text()) if path.exists() else None
     first = m.row[date.fromisoformat(saved["last_day"])] if saved else end
-    # A new S2 account does nothing until the next month-end.
+    # A new S2 account does nothing until its next decision day.
     rows = decision_rows(data, strategy, first, end)
     cash = {"S1": cfg.account.paper_s1_cash, "S2": cfg.account.paper_s2_cash}[strategy]
     e = Engine(m, cfg, decider(data, strategy, rows, root), cash, safety=strategy == "S2")

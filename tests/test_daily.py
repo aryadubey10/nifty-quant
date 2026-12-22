@@ -112,9 +112,9 @@ def test_a_preview_teaches_the_models_nothing(root, data, ids):
 
 
 # --- paper accounts
-@pytest.mark.parametrize("account", ["paper_s1", "paper_s2"])
-def test_paper_day_by_day_equals_the_backtest(root, cfg, account, short_warm_up):
-    c = cfg.with_values({"portfolio.regime_days": 30})
+@pytest.mark.parametrize("account,decide", [("paper_s1", "month"), ("paper_s2", "month"), ("paper_s2", "week"), ("paper_s2", "day")])
+def test_paper_day_by_day_equals_the_backtest(root, cfg, account, decide, short_warm_up):
+    c = cfg.with_values({"portfolio.regime_days": 30, "portfolio.decide": decide})
     days = [d for d in open_dataset(c, LAST, root).market.days if d >= date(2021, 12, 29)]
     for d in days[::4] + [days[-1]]:                       # some mornings are missed on purpose
         paper.step(open_dataset(c, d, root), account, root, [])
@@ -257,6 +257,17 @@ def test_moving_to_s2_sells_the_etf_and_buys_shares(root, cfg, real, short_warm_
     assert len(buys) == 4 and "NIFTYBEES" not in buys
     doc = json.loads(write_real_orders(root, real.load(next_day.market, date(2022, 2, 1)), next_day, gates("A", "B2", "C"), {}).read_text())
     assert [o["symbol"] for o in doc["orders"] if o["side"] == "BUY"] == buys and doc["orders"][0]["attempt"] == 2
+
+
+def test_real_s2_orders_use_the_same_decision_days_as_paper(root, cfg, real, short_warm_up):
+    """Deciding every day, the day after a decision is a fresh plan, not a second attempt at the old one."""
+    c = cfg.with_values({"account.max_order_share_s2": 0.30, "portfolio.decide": "day"})
+    real.deposit(200_000, date(2022, 1, 3))
+    for day in (date(2022, 1, 31), date(2022, 2, 1)):
+        d = open_dataset(c, day, root)
+        doc = json.loads(write_real_orders(root, real.load(d.market, day), d, gates("A", "B2", "C"), {}).read_text())
+    assert doc["strategy"] == "S2" and doc["data_date"] == "2022-02-01"
+    assert doc["orders"] and {o["attempt"] for o in doc["orders"]} == {1}
 
 
 def test_gates_need_evidence(tmp_path):

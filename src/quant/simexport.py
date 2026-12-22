@@ -14,7 +14,7 @@ from .config import Config
 from .dataset import Dataset
 from .desk import desk_day
 from .portfolio import s1, s2
-from .research import HoldoutError, backtest_etf, backtest_s2, walk_forward
+from .research import HoldoutError, backtest_etf, backtest_s2, s2_walk, walk_forward
 
 
 def check_window(cfg: Config, first: date, last: date) -> None:
@@ -71,8 +71,7 @@ def add_check(doc: dict, data: Dataset) -> None:
     base = m.row[date.fromisoformat(doc["days"][0])]
     a, b = doc["first"] + base, doc["last"] + base
     scores = {d["row"] + base: pd.Series(d["scores"]["1m"]) for d in doc["decisions"]}
-    rows = [d["row"] + base for d in doc["decisions"] if d["month_end"]]
-    run_s2 = engine.run(m, cfg, s2(m, cfg, scores), rows, a, b, cfg.account.paper_s2_cash, safety=True)
+    run_s2 = engine.run(m, cfg, s2(m, cfg, scores), data.decision_rows(a, b), a, b, cfg.account.paper_s2_cash, safety=True)
     run_s1 = engine.run(m, cfg, s1(m, cfg), range(a, b + 1), a, b, cfg.account.paper_s1_cash)
     doc["check"] = [{"settings": {}, "end": float(run_s2.equity.iloc[-1]), "fills": len(run_s2.fills)},
                     {"settings": {"strategy": "S1", "cash": cfg.account.paper_s1_cash},
@@ -84,10 +83,9 @@ def development_curves(dev: Dataset, cash: float) -> dict:
     cfg = dev.cfg
     if dev.market.days[-1] > cfg.dev_end:
         raise HoldoutError(f"the long comparison may only use data up to {cfg.dev_end}")
-    p = cfg.model_params("1m")
-    walk = walk_forward(dev, "1m", p["half_life_years"], p["lambda_rel"], date.min, cfg.dev_end)
-    start = min(walk.scores)
-    runs = {"S2": backtest_s2(dev, cfg, walk.scores, cash).equity, "S0": backtest_etf(dev, cfg, "S0", start, cash).equity,
+    _, scores = s2_walk(dev, cfg, date.min, cfg.dev_end)
+    start = min(scores)
+    runs = {"S2": backtest_s2(dev, cfg, scores, cash).equity, "S0": backtest_etf(dev, cfg, "S0", start, cash).equity,
             "S1": backtest_etf(dev, cfg, "S1", start, cash).equity}
     marks = [dev.market.days[i] for i in dev.month_ends if i >= start]
     worst = lambda e: float((1 - e / e.cummax()).max())

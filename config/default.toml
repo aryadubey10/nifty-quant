@@ -30,6 +30,7 @@ limit_stock = 0.01
 max_attempts = 3
 
 [portfolio]
+decide = "month"                  # how often S2 chooses again: "month" (month-ends), "week" (week-ends) or "day"
 n_hold = 10
 keep_rank = 20
 max_swaps = 10                    # most new names bought per rebalance (idea from Kronos's top-k dropout)
@@ -77,15 +78,21 @@ ltcg_exempt = 125000
 features = "core9"                # or "candle13", which adds four candle-shape features
 tag = "practice-n50"
 
+# learn = "daily": a lesson from every trading day, as soon as its result is complete.
+# learn = "steps": only from week-ends (1w) or month-ends (1m, 1y). The day model always learns every day.
 [model.1d]
 half_life_years = 0.0             # 0 means every past batch counts the same
 lambda_rel = 1.0
+learn = "daily"
 [model.1w]
 half_life_years = 0.0
 lambda_rel = 1.0
+learn = "steps"
 [model.1m]
 half_life_years = 0.0
 lambda_rel = 0.01
+learn = "steps"
 [model.1y]
 half_life_years = 0.0
 lambda_rel = 0.1
+learn = "steps"

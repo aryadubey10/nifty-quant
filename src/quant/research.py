@@ -47,11 +47,11 @@ class Walk:
 
 
 def walk_forward(data: Dataset, horizon: str, half_life_years: float, lambda_rel: float, start: date, end: date,
-                 rows: Sequence[int] | None = None, freeze_after: date | None = None) -> Walk:
+                 rows: Sequence[int] | None = None, freeze_after: date | None = None, learn: str | None = None) -> Walk:
     """Score each decision row using only results that were known by then.
 
     `rows` defaults to the horizon's own step dates."""
-    learner = Learner(data, horizon, half_life_years, lambda_rel, freeze_after=freeze_after)
+    learner = Learner(data, horizon, half_life_years, lambda_rel, freeze_after=freeze_after, learn=learn)
     days, steps = data.market.days, set(data.steps[horizon])
     scores, errors, ic = {}, {}, {}
     for i in (data.steps[horizon] if rows is None else rows):
@@ -64,6 +64,16 @@ def walk_forward(data: Dataset, horizon: str, half_life_years: float, lambda_rel
         if i in steps and (y := data.y(horizon, i)) is not None:
             ic[days[i]] = metrics.rank_ic(scores[i], y)
     return Walk(scores, errors, pd.Series(ic, dtype=float), learner)
+
+
+def s2_walk(data: Dataset, cfg: Config, start: date, end: date,
+            freeze_after: date | None = None) -> tuple[Walk, dict[int, pd.Series]]:
+    """The month model's walk, and its scores on the days S2 decides. However often S2 decides,
+    the rank IC uses month-ends only, so that overlapping months can't flatter it."""
+    p, decisions = cfg.model_params("1m"), data.decision_rows(0, len(data.market.days) - 1)
+    walk = walk_forward(data, "1m", p["half_life_years"], p["lambda_rel"], start, end,
+                        sorted({*decisions, *data.steps["1m"]}), freeze_after, p["learn"])
+    return walk, {i: walk.scores[i] for i in decisions if i in walk.scores}
 
 
 def summary(result: engine.Result, index: pd.Series, cfg: Config) -> dict[str, float]:
@@ -185,10 +195,13 @@ def grid(data: Dataset, cfg: Config, index: pd.Series, trials: Trials, now: date
         for half_life, lam in settings:
             c = with_params(cfg, horizon, half_life, lam)
             trials.check(c, horizon, "grid", now)
-            walk = walk_forward(data, horizon, half_life, lam, start, cfg.dev_end)
+            if horizon == "1m":
+                walk, scores = s2_walk(data, c, start, cfg.dev_end)
+            else:
+                walk = walk_forward(data, horizon, half_life, lam, start, cfg.dev_end)
             values = {"mean_ic": walk.ic.mean(), "ic_tstat": metrics.tstat(walk.ic), "ic_count": len(walk.ic)}
             if horizon == "1m":
-                values |= {f"s2_{k}": v for k, v in summary(backtest_s2(data, c, walk.scores, cash), index, c).items()}
+                values |= {f"s2_{k}": v for k, v in summary(backtest_s2(data, c, scores, cash), index, c).items()}
             trials.log(c, horizon, "grid", f"half_life={half_life:g} lambda={lam:g}", values, now)
             out.append({"horizon": horizon, "half_life": half_life, "lambda": lam, **values})
     return pd.DataFrame(out)
@@ -201,11 +214,14 @@ def trial(data: Dataset, cfg: Config, horizon: str, proposal: str, what: str, in
         raise HoldoutError(f"trials may only see data up to {cfg.dev_end}")
     trials.check(cfg, horizon, proposal, now)
     p = cfg.model_params(horizon)
-    walk = walk_forward(data, horizon, p["half_life_years"], p["lambda_rel"], start, cfg.dev_end)
+    if horizon == "1m":
+        walk, scores = s2_walk(data, cfg, start, cfg.dev_end)
+    else:
+        walk = walk_forward(data, horizon, p["half_life_years"], p["lambda_rel"], start, cfg.dev_end, learn=p["learn"])
     values = {"mean_ic": walk.ic.mean(), "ic_tstat": metrics.tstat(walk.ic), "ic_count": len(walk.ic)}
     if horizon == "1m":
         veto = Veto(Bear(data.market), cfg, data.members.on, walk.scores, walk.errors) if cfg.desk.bear_veto else None
-        result = backtest_s2(data, cfg, walk.scores, cash, vetoed=veto)
+        result = backtest_s2(data, cfg, scores, cash, vetoed=veto)
         values |= {f"s2_{k}": v for k, v in summary(result, index, cfg).items()}
     trials.log(cfg, horizon, proposal, what, values, now)
     return values
@@ -279,17 +295,16 @@ def gate_b1(data: Dataset, cfg: Config, start: date, end: date, cash: float) -> 
 def gate_b2(data: Dataset, cfg: Config, index: pd.Series, start: date, end: date, cash: float, n_trials: int,
             sr_var: float) -> dict:
     """The four conditions for S2 in the plan. Also reports the frozen model, for the learning question."""
-    p = cfg.model_params("1m")
-    rows = [i for i in data.steps["1m"]]
-    begin = max(d for d in (data.market.days[i] for i in rows) if d < start)
-    walk = walk_forward(data, "1m", p["half_life_years"], p["lambda_rel"], begin, end, rows)
-    frozen = walk_forward(data, "1m", p["half_life_years"], p["lambda_rel"], begin, end, rows, freeze_after=cfg.dev_end)
+    days = data.market.days
+    begin = max(days[i] for i in data.decision_rows(0, len(days) - 1) if days[i] < start)
+    walk, scores = s2_walk(data, cfg, begin, end)
+    _, frozen = s2_walk(data, cfg, begin, end, freeze_after=cfg.dev_end)
     double = cfg.with_values({f"costs.{k}": 2 * v for k, v in cfg.to_dict()["costs"].items() if k != "gst"}
                              | {"fills.slippage": 2 * cfg.fills.slippage})
-    runs = {"S2": backtest_s2(data, cfg, walk.scores, cash, end),
-            "double_costs": backtest_s2(data, double, walk.scores, cash, end),
-            "frozen": backtest_s2(data, cfg, frozen.scores, cash, end),
-            "momentum": backtest_s2(data, cfg, momentum_scores(data, sorted(walk.scores)), cash, end)}
+    runs = {"S2": backtest_s2(data, cfg, scores, cash, end),
+            "double_costs": backtest_s2(data, double, scores, cash, end),
+            "frozen": backtest_s2(data, cfg, frozen, cash, end),
+            "momentum": backtest_s2(data, cfg, momentum_scores(data, sorted(scores)), cash, end)}
     got = {k: summary(r, index, cfg) for k, r in runs.items()}
     idx = index.loc[runs["S2"].equity.index[0]:end]
     got["index"] = {"cagr": metrics.cagr(idx), "max_drawdown": metrics.max_drawdown(idx),

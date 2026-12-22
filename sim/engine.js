@@ -12,7 +12,7 @@
   function defaults(doc) {
     const c = doc.config, f = c.fills, p = c.portfolio, x = c.exits, s = c.safety;
     return {
-      strategy: "S2", horizon: "1m", rebalance: "month", start: doc.first, end: doc.last,
+      strategy: "S2", horizon: "1m", rebalance: p.decide, start: doc.first, end: doc.last,
       cash: c.account.paper_s2_cash,
       n_hold: p.n_hold, keep_rank: p.keep_rank, max_swaps: p.max_swaps, rebalance_band: p.rebalance_band,
       invest: p.invest, s1_invest: p.s1_invest, regime_days: p.regime_days, regime_exposure: p.regime_exposure,

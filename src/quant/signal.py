@@ -85,7 +85,7 @@ def write_real_orders(root: Path, state: AccountState, data: Dataset, gates: dic
     if strategy is None:
         warnings.append("Gates A and C have not both passed, so there are no real-money orders.")
         targets = None
-    elif strategy in ("S0", "S1") or month_end or strategy != saved["strategy"]:
+    elif strategy in ("S0", "S1") or data.decision_rows(i, i) or strategy != saved["strategy"]:
         e.decide = decider(data, strategy, [i], root) if strategy != "S0" else s0(data.market, cfg)
         e.plan(i)
         bought = {o.cid: held.get(o.cid, 0) + o.qty for o in e.orders if o.side == "BUY"}

@@ -45,6 +45,18 @@ def test_the_quarter_budget_covers_all_proposals_and_starts_again(cfg, tmp_path)
     t.check(c, "1m", "P9", datetime(2027, 1, 2))
 
 
+def test_a_trial_follows_the_setting_for_how_often_s2_decides(world, cfg, tmp_path, short_warm_up):
+    got = {}
+    for decide in ("month", "day"):
+        c = cfg.with_values({"portfolio.decide": decide})
+        d = open_dataset(c, c.dev_end, world)
+        got[decide] = R.trial(d, c, "1m", "P9", decide, index_closes(c, d.market, world), R.Trials(tmp_path / f"{decide}.csv"), NOW, 1e5)
+    month, day = got["month"], got["day"]
+    assert day["s2_trades"] > month["s2_trades"] and day["s2_charges"] > month["s2_charges"]
+    # The ranking itself is still judged on month-ends, so overlapping months can't flatter it.
+    assert (day["ic_count"], day["mean_ic"]) == (month["ic_count"], pytest.approx(month["mean_ic"]))
+
+
 def test_the_holdout_opens_once_for_each_strategy(cfg, tmp_path):
     path = tmp_path / "h.csv"
     with pytest.raises(R.HoldoutError, match="locked"):
