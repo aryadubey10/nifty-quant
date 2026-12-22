@@ -1,0 +1,19 @@
+# NSE trading holidays on weekdays. 2026 to 18 December was checked against the days NIFTYBEES did not trade.
+# Before 2027 starts, add NSE's official 2027 list. Never guess a holiday.
+date,name
+2026-01-15,Closed (checked against prices)
+2026-01-26,Republic Day
+2026-03-03,Closed (checked against prices)
+2026-03-26,Closed (checked against prices)
+2026-03-31,Closed (checked against prices)
+2026-04-03,Good Friday
+2026-04-14,Closed (checked against prices)
+2026-05-01,Maharashtra Day
+2026-05-28,Closed (checked against prices)
+2026-06-26,Closed (checked against prices)
+2026-09-14,Closed (checked against prices)
+2026-10-02,Gandhi Jayanti
+2026-10-20,Closed (checked against prices)
+2026-11-10,Closed (checked against prices)
+2026-11-24,Closed (checked against prices)
+2026-12-25,Christmas

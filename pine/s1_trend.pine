@@ -1,0 +1,14 @@
+//@version=6
+strategy("S1 NIFTY trend", overlay=true, initial_capital=100000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=95,
+     commission_type=strategy.commission.percent, commission_value=0.012)
+len    = input.int(200, "Average length")
+from   = input.time(timestamp("2015-01-01"), "Start")
+upto   = input.time(timestamp("2021-12-31"), "End")
+avg    = ta.sma(close, len)
+active = time >= from and time <= upto
+plot(avg)
+if active and close > avg and strategy.position_size == 0
+    strategy.entry("Long", strategy.long)
+if strategy.position_size > 0 and (close < avg or not active)
+    strategy.close("Long")

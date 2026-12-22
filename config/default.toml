@@ -1,0 +1,91 @@
+# Every number the engine uses. Changing any of them changes the config hash that is
+# written into rankings, order files and trials.csv.
+
+[data]
+source = "community"              # "community" (GitHub, weekly) or "upstox" (needs UPSTOX_TOKEN)
+universe = "NIFTY50"              # stage 1; "NIFTY500" is stage 2
+start = "2014-01-01"
+dev_end = "2021-12-31"            # research may use data up to here
+holdout_start = "2022-01-01"      # locked
+holdout_end = "2026-10-31"        # locked; later days are the demo and paper period
+prices_include_dividends = false
+min_closes = 253
+max_missing_share = 0.05          # more of the universe missing than this means the day is stale
+snapshot_max_age_days = 45
+
+[costs]                           # Zerodha delivery rates, checked September 2026
+stt_stock = 0.001                 # both sides
+stt_etf_sell = 0.00001            # equity ETFs, sell side only
+nse_txn = 0.0000307
+sebi = 0.000001
+stamp_buy = 0.00015
+gst = 0.18                        # on nse_txn and sebi
+dp_per_sell = 15.34               # per company, per day with a sale
+
+[fills]
+slippage = 0.001
+use_limits = true
+limit_etf = 0.005
+limit_stock = 0.01
+max_attempts = 3
+
+[portfolio]
+n_hold = 10
+keep_rank = 20
+max_swaps = 10                    # most new names bought per rebalance (idea from Kronos's top-k dropout)
+rebalance_band = 0.25             # a kept holding is resized only when it is this far from its slot
+invest = 0.98                     # 2% stays in cash for charges and opening gaps
+s1_invest = 0.95
+regime_days = 200
+regime_exposure = 0.5
+
+[exits]                           # idea from the "Grok bots" post; off unless tested
+enabled = false
+stop_loss = 0.06
+trail_start = 0.12
+trail = 0.06
+
+[safety]
+enabled = true
+dd_half = 0.15
+dd_stop = 0.25
+pause_days = 63
+
+[account]
+s2_enter_equity = 120000
+s2_exit_equity = 80000
+max_order_share_s2 = 0.15
+max_order_share_etf = 0.96
+max_orders_per_day = 25
+paper_s1_cash = 10000
+paper_s2_cash = 120000
+
+[desk]
+scout_volume_ratio = 2.5
+scout_min_move = 0.02
+scout_min_value = 50000000        # rupees traded a day
+bear_veto = 0                     # skip a buy with this many serious objections; 0 = never skip
+
+[metrics]
+risk_free_annual = 0.06           # an assumption; update it from RBI's Treasury bill rate
+stcg = 0.20
+ltcg = 0.125
+cess = 0.04
+ltcg_exempt = 125000
+
+[model]
+features = "core9"                # or "candle13", which adds four candle-shape features
+tag = "practice-n50"
+
+[model.1d]
+half_life_years = 0.0             # 0 means every past batch counts the same
+lambda_rel = 1.0
+[model.1w]
+half_life_years = 0.0
+lambda_rel = 1.0
+[model.1m]
+half_life_years = 0.0
+lambda_rel = 0.01
+[model.1y]
+half_life_years = 0.0
+lambda_rel = 0.1

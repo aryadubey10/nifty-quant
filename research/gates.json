@@ -1,0 +1,30 @@
+{
+  "gates": {
+    "A": {
+      "status": "not run",
+      "date": null,
+      "note": ""
+    },
+    "B1": {
+      "status": "not run",
+      "date": null,
+      "note": ""
+    },
+    "B2": {
+      "status": "not run",
+      "date": null,
+      "note": ""
+    },
+    "C": {
+      "status": "not run",
+      "date": null,
+      "note": ""
+    }
+  },
+  "horizons": {
+    "1d": "untested",
+    "1w": "untested",
+    "1m": "untested",
+    "1y": "untested"
+  }
+}

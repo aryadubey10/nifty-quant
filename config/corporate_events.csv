@@ -1,0 +1,77 @@
+# Fixes for the community price files only. Those files already adjust prices for splits and bonuses,
+# but not volumes, and they adjust nothing for demergers or rights issues.
+# volume_factor multiplies volumes before the date. price_factor multiplies prices before the date.
+cid,date,kind,volume_factor,price_factor,basis
+ADANIENT,2015-06-03,demerger,1,0.17229,close / last close (the open was not adjusted)
+ADANIENT,2018-09-06,demerger,1,0.71107,first open / last close
+AUROPHARMA,2015-07-20,split_or_bonus,2,1,from memory; the size of the jump in traded volume agrees
+AXISBANK,2014-07-28,split_or_bonus,5.0,1,"raw price / adjusted price, two public files"
+BAJAJFINSV,2022-09-13,split_or_bonus,10,1,from memory; the size of the jump in traded volume agrees
+BAJFINANCE,2016-09-08,split_or_bonus,10,1,"raw price / adjusted price, two public files"
+BAJFINANCE,2025-06-16,split_or_bonus,10,1,from memory; the size of the jump in traded volume agrees
+BANKBARODA,2015-01-22,split_or_bonus,5,1,from memory; the size of the jump in traded volume agrees
+BEL,2017-03-16,split_or_bonus,10,1,from memory; the size of the jump in traded volume agrees
+BEL,2022-09-15,split_or_bonus,3,1,from memory; the size of the jump in traded volume agrees
+BPCL,2016-07-13,split_or_bonus,2,1,"raw price / adjusted price, two public files"
+BPCL,2017-07-13,split_or_bonus,1.5,1,"raw price / adjusted price, two public files"
+BPCL,2024-06-21,split_or_bonus,2,1,from memory; the size of the jump in traded volume agrees
+BRITANNIA,2018-11-29,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+DRREDDY,2024-10-28,split_or_bonus,5,1,from memory; the size of the jump in traded volume agrees
+EICHERMOT,2020-08-24,split_or_bonus,10.0,1,"raw price / adjusted price, two public files"
+GAIL,2017-03-09,split_or_bonus,1.3333,1,"raw price / adjusted price, two public files"
+GAIL,2018-03-27,split_or_bonus,1.3333,1,"raw price / adjusted price, two public files"
+GAIL,2019-07-09,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+GAIL,2022-09-06,split_or_bonus,1.5,1,from memory; the size of the jump in traded volume agrees
+GRASIM,2016-10-06,split_or_bonus,5.0,1,"raw price / adjusted price, two public files"
+GRASIM,2017-07-19,demerger,1,0.81821,first open / last close
+HCLTECH,2015-03-19,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+HCLTECH,2019-12-05,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+HDFCBANK,2019-09-19,split_or_bonus,2,1,from memory; the size of the jump in traded volume agrees
+HDFCBANK,2025-08-26,split_or_bonus,2,1,from memory; the size of the jump in traded volume agrees
+HINDPETRO,2016-09-15,split_or_bonus,3,1,from memory; the size of the jump in traded volume agrees
+HINDPETRO,2017-07-11,split_or_bonus,1.5,1,from memory; the size of the jump in traded volume agrees
+HINDPETRO,2024-06-21,split_or_bonus,1.5,1,from memory; the size of the jump in traded volume agrees
+HINDUNILVR,2025-12-05,demerger,1,0.98367,first open / last close
+ICICIBANK,2014-12-04,split_or_bonus,5.0,1,"raw price / adjusted price, two public files"
+ICICIBANK,2017-06-20,split_or_bonus,1.1,1,"raw price / adjusted price, two public files"
+IDEA,2019-03-29,rights_issue,1,0.61897,first open / last close
+IDFC,2015-10-01,demerger,1,0.49025,first open / last close
+INFY,2014-12-02,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+INFY,2015-06-15,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+INFY,2018-09-04,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+IOC,2016-10-18,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+IOC,2018-03-15,split_or_bonus,2,1,"raw price / adjusted price, two public files"
+IOC,2022-06-30,split_or_bonus,1.5,1,from memory; the size of the jump in traded volume agrees
+ITC,2016-07-01,split_or_bonus,1.5,1,"raw price / adjusted price, two public files"
+ITC,2025-01-06,demerger,1,0.94601,first open / last close
+JSWSTEEL,2017-01-04,split_or_bonus,10.0,1,"raw price / adjusted price, two public files"
+KOTAKBANK,2015-07-08,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+KOTAKBANK,2026-01-14,split_or_bonus,5,1,from memory; the size of the jump in traded volume agrees
+LT,2017-07-13,split_or_bonus,1.5,1,"raw price / adjusted price, two public files"
+M&M,2017-12-21,split_or_bonus,2,1,from memory; the size of the jump in traded volume agrees
+NESTLEIND,2024-01-05,split_or_bonus,10,1,from memory; the size of the jump in traded volume agrees
+NESTLEIND,2025-08-08,split_or_bonus,2,1,from memory; the size of the jump in traded volume agrees
+NMDC,2022-10-27,demerger,1,0.70528,first open / last close
+NMDC,2024-12-27,split_or_bonus,3,1,from memory; the size of the jump in traded volume agrees
+NTPC,2019-03-19,split_or_bonus,1.2,1,"raw price / adjusted price, two public files"
+ONGC,2016-12-15,split_or_bonus,1.5,1,"raw price / adjusted price, two public files"
+PNB,2014-12-18,split_or_bonus,5,1,from memory; the size of the jump in traded volume agrees
+POWERGRID,2021-07-29,split_or_bonus,1.3333,1,from memory; the size of the jump in traded volume agrees
+POWERGRID,2023-09-12,split_or_bonus,1.3333,1,from memory; the size of the jump in traded volume agrees
+RELIANCE,2017-09-07,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+RELIANCE,2023-07-20,demerger,1,0.90788,first open / last close
+RELIANCE,2024-10-28,split_or_bonus,2,1,from memory; the size of the jump in traded volume agrees
+SBIN,2014-11-20,split_or_bonus,10.0,1,"raw price / adjusted price, two public files"
+SHRIRAMFIN,2025-01-10,split_or_bonus,5,1,from memory; the size of the jump in traded volume agrees
+TATASTEEL,2022-07-28,split_or_bonus,10,1,from memory; the size of the jump in traded volume agrees
+TCS,2018-05-31,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+TECHM,2015-03-19,split_or_bonus,4.0,1,"raw price / adjusted price, two public files"
+TMPV,2025-10-14,demerger,1,0.60537,first open / last close
+TRENT,2016-09-01,split_or_bonus,10,1,from memory; the size of the jump in traded volume agrees
+UPL,2019-07-02,split_or_bonus,1.5,1,"raw price / adjusted price, two public files"
+VEDL,2026-04-30,demerger,1,0.37422,first open / last close
+WIPRO,2017-06-13,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+WIPRO,2019-03-06,split_or_bonus,1.3333,1,"raw price / adjusted price, two public files"
+WIPRO,2024-12-03,split_or_bonus,2,1,from memory; the size of the jump in traded volume agrees
+YESBANK,2017-09-21,split_or_bonus,5,1,from memory; the size of the jump in traded volume agrees
+YESBANK,2020-03-06,real_move,1,1,a real crash on the day of RBI's moratorium

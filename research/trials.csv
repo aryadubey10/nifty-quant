@@ -1,0 +1,247 @@
+time,commit,proposal,universe,horizon,config,what,metric,value
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,01f01ad4b2c4,half_life=2 lambda=0.01,mean_ic,0.0277762
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,01f01ad4b2c4,half_life=2 lambda=0.01,ic_tstat,5.43077
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,01f01ad4b2c4,half_life=2 lambda=0.01,ic_count,1461
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,99e99b3749b5,half_life=2 lambda=0.1,mean_ic,0.0284255
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,99e99b3749b5,half_life=2 lambda=0.1,ic_tstat,5.54111
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,99e99b3749b5,half_life=2 lambda=0.1,ic_count,1461
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,c315c42a7b52,half_life=2 lambda=1,mean_ic,0.030794
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,c315c42a7b52,half_life=2 lambda=1,ic_tstat,5.96386
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,c315c42a7b52,half_life=2 lambda=1,ic_count,1461
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,bf6ddf45fa40,half_life=5 lambda=0.01,mean_ic,0.0318776
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,bf6ddf45fa40,half_life=5 lambda=0.01,ic_tstat,6.23871
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,bf6ddf45fa40,half_life=5 lambda=0.01,ic_count,1461
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,912cba6bb290,half_life=5 lambda=0.1,mean_ic,0.0328397
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,912cba6bb290,half_life=5 lambda=0.1,ic_tstat,6.40637
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,912cba6bb290,half_life=5 lambda=0.1,ic_count,1461
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,7393ff805f19,half_life=5 lambda=1,mean_ic,0.0336428
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,7393ff805f19,half_life=5 lambda=1,ic_tstat,6.53318
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,7393ff805f19,half_life=5 lambda=1,ic_count,1461
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,0f6532857d64,half_life=0 lambda=0.01,mean_ic,0.0337491
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,0f6532857d64,half_life=0 lambda=0.01,ic_tstat,6.61022
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,0f6532857d64,half_life=0 lambda=0.01,ic_count,1461
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,f212bb2ca967,half_life=0 lambda=0.1,mean_ic,0.0342315
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,f212bb2ca967,half_life=0 lambda=0.1,ic_tstat,6.6835
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,f212bb2ca967,half_life=0 lambda=0.1,ic_count,1461
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,7c6b6b12b9d0,half_life=0 lambda=1,mean_ic,0.0345216
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,7c6b6b12b9d0,half_life=0 lambda=1,ic_tstat,6.7
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1d,7c6b6b12b9d0,half_life=0 lambda=1,ic_count,1461
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,6529a5bf8a91,half_life=2 lambda=0.01,mean_ic,0.0208437
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,6529a5bf8a91,half_life=2 lambda=0.01,ic_tstat,1.65897
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,6529a5bf8a91,half_life=2 lambda=0.01,ic_count,257
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,2575a70735b1,half_life=2 lambda=0.1,mean_ic,0.0210934
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,2575a70735b1,half_life=2 lambda=0.1,ic_tstat,1.68242
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,2575a70735b1,half_life=2 lambda=0.1,ic_count,257
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,bcd94912bac9,half_life=2 lambda=1,mean_ic,0.0226664
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,bcd94912bac9,half_life=2 lambda=1,ic_tstat,1.80253
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,bcd94912bac9,half_life=2 lambda=1,ic_count,257
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,4e611547c250,half_life=5 lambda=0.01,mean_ic,0.0253511
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,4e611547c250,half_life=5 lambda=0.01,ic_tstat,2.04664
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,4e611547c250,half_life=5 lambda=0.01,ic_count,257
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,44dd466760d6,half_life=5 lambda=0.1,mean_ic,0.0260135
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,44dd466760d6,half_life=5 lambda=0.1,ic_tstat,2.10313
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,44dd466760d6,half_life=5 lambda=0.1,ic_count,257
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,5fc712614939,half_life=5 lambda=1,mean_ic,0.0294221
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,5fc712614939,half_life=5 lambda=1,ic_tstat,2.37817
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,5fc712614939,half_life=5 lambda=1,ic_count,257
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,69087aca8030,half_life=0 lambda=0.01,mean_ic,0.0289314
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,69087aca8030,half_life=0 lambda=0.01,ic_tstat,2.35191
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,69087aca8030,half_life=0 lambda=0.01,ic_count,257
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,477d1b1262dc,half_life=0 lambda=0.1,mean_ic,0.031153
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,477d1b1262dc,half_life=0 lambda=0.1,ic_tstat,2.53237
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,477d1b1262dc,half_life=0 lambda=0.1,ic_count,257
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,7c6b6b12b9d0,half_life=0 lambda=1,mean_ic,0.0328148
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,7c6b6b12b9d0,half_life=0 lambda=1,ic_tstat,2.67233
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1w,7c6b6b12b9d0,half_life=0 lambda=1,ic_count,257
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,mean_ic,0.0376092
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,ic_tstat,1.44958
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,ic_count,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_cagr,0.0835502
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_sharpe,0.236337
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_max_drawdown,0.214043
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_vol,0.140674
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_active_sharpe,-0.647445
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_active_months,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_active_skew,1.30965
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_active_kurtosis,10.1564
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_trades,249
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_win_rate,0.586345
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_charges,10623.2
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,a04caec65cff,half_life=2 lambda=0.01,s2_end,178010
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,mean_ic,0.0372825
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,ic_tstat,1.4251
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,ic_count,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_cagr,0.113056
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_sharpe,0.431241
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_max_drawdown,0.206198
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_vol,0.140349
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_active_sharpe,-0.412638
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_active_months,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_active_skew,0.730535
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_active_kurtosis,7.45955
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_trades,244
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_win_rate,0.635246
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_charges,11011.5
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,848ea78e6c26,half_life=2 lambda=0.1,s2_end,203136
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,mean_ic,0.04268
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,ic_tstat,1.66482
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,ic_count,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_cagr,0.0743011
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_sharpe,0.174041
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_max_drawdown,0.240481
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_vol,0.142193
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_active_sharpe,-0.733892
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_active_months,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_active_skew,0.320414
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_active_kurtosis,5.51534
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_trades,245
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_win_rate,0.604082
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_charges,10396.8
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,9101c04a7876,half_life=2 lambda=1,s2_end,170667
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,mean_ic,0.04001
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,ic_tstat,1.55777
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,ic_count,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_cagr,0.108058
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_sharpe,0.401387
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_max_drawdown,0.199202
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_vol,0.138874
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_active_sharpe,-0.463251
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_active_months,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_active_skew,1.02685
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_active_kurtosis,9.64417
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_trades,247
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_win_rate,0.611336
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_charges,10994.4
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7ca0c72967f3,half_life=5 lambda=0.01,s2_end,198693
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,mean_ic,0.0440949
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,ic_tstat,1.71483
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,ic_count,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_cagr,0.0997569
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_sharpe,0.348734
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_max_drawdown,0.213463
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_vol,0.137263
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_active_sharpe,-0.547379
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_active_months,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_active_skew,0.847281
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_active_kurtosis,9.06277
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_trades,245
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_win_rate,0.608163
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_charges,10765.9
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,2fedc05d3744,half_life=5 lambda=0.1,s2_end,191484
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,mean_ic,0.0471745
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,ic_tstat,1.85746
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,ic_count,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_cagr,0.0780207
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_sharpe,0.199623
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_max_drawdown,0.226939
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_vol,0.140002
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_active_sharpe,-0.728486
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_active_months,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_active_skew,0.510284
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_active_kurtosis,6.67033
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_trades,242
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_win_rate,0.590909
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_charges,10351.5
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,209e4c999c73,half_life=5 lambda=1,s2_end,173590
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,mean_ic,0.0456084
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,ic_tstat,1.75796
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,ic_count,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_cagr,0.125464
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_sharpe,0.525056
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_max_drawdown,0.196417
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_vol,0.135453
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_active_sharpe,-0.312638
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_active_months,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_active_skew,1.1276
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_active_kurtosis,10.0467
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_trades,252
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_win_rate,0.607143
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_charges,11713.6
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,7c6b6b12b9d0,half_life=0 lambda=0.01,s2_end,214510
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,mean_ic,0.0482418
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,ic_tstat,1.8733
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,ic_count,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_cagr,0.107671
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_sharpe,0.400293
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_max_drawdown,0.215814
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_vol,0.138088
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_active_sharpe,-0.469013
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_active_months,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_active_skew,0.816239
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_active_kurtosis,7.78645
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_trades,249
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_win_rate,0.62249
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_charges,11277.8
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,0edf1bc1563d,half_life=0 lambda=0.1,s2_end,198351
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,mean_ic,0.0543062
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,ic_tstat,2.1464
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,ic_count,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_cagr,0.0950755
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_sharpe,0.314137
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_max_drawdown,0.226037
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_vol,0.139594
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_active_sharpe,-0.624004
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_active_months,59
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_active_skew,0.550863
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_active_kurtosis,7.53547
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_trades,244
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_win_rate,0.606557
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_charges,10867.3
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1m,bfc1bbc33715,half_life=0 lambda=1,s2_end,187511
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1y,7c6b6b12b9d0,half_life=0 lambda=0.1,mean_ic,-0.000745596
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1y,7c6b6b12b9d0,half_life=0 lambda=0.1,ic_tstat,-0.0170202
+2026-12-22T15:30:00,v0.5.0,grid,NIFTY50,1y,7c6b6b12b9d0,half_life=0 lambda=0.1,ic_count,37
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",mean_ic,0.0456084
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",ic_tstat,1.75796
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",ic_count,59
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_cagr,0.0917005
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_sharpe,0.34398
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_max_drawdown,0.116034
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_vol,0.106458
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_active_sharpe,-0.458411
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_active_months,59
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_active_skew,1.20807
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_active_kurtosis,14.0885
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_trades,372
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_win_rate,0.481183
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_charges,16370.3
+2026-12-22T15:30:34,v0.5.0,P001-exits,NIFTY50,1m,29b29cb2ff24,"stop -6%, trail 6% after a 12% gain",s2_end,184688
+2026-12-22T15:30:35,v0.5.0,P002-candles,NIFTY50,1d,7b173efa6d11,four candle-shape features,mean_ic,0.0343277
+2026-12-22T15:30:35,v0.5.0,P002-candles,NIFTY50,1d,7b173efa6d11,four candle-shape features,ic_tstat,6.77879
+2026-12-22T15:30:35,v0.5.0,P002-candles,NIFTY50,1d,7b173efa6d11,four candle-shape features,ic_count,1461
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,mean_ic,0.0409182
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,ic_tstat,1.55553
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,ic_count,59
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_cagr,0.0993308
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_sharpe,0.35041
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_max_drawdown,0.203982
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_vol,0.134323
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_active_sharpe,-0.538589
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_active_months,59
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_active_skew,1.03304
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_active_kurtosis,9.71801
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_trades,255
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_win_rate,0.592157
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_charges,11305.7
+2026-12-22T15:30:40,v0.5.0,P003-candles,NIFTY50,1m,7b173efa6d11,four candle-shape features,s2_end,191119
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,mean_ic,0.0456084
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,ic_tstat,1.75796
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,ic_count,59
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_cagr,0.113823
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_sharpe,0.450942
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_max_drawdown,0.203709
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_vol,0.13377
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_active_sharpe,-0.39165
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_active_months,59
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_active_skew,0.877135
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_active_kurtosis,10.7163
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_trades,240
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_win_rate,0.604167
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_charges,10961.7
+2026-12-22T15:30:42,v0.5.0,P004-bear,NIFTY50,1m,c24e5e796ef0,skip buys with 3 serious objections,s2_end,203825
+2026-12-22T15:30:43,v0.5.0,P005-scout,NIFTY50,1w,7c6b6b12b9d0,"scout flags, next five days against the other members",up_flags,1728
+2026-12-22T15:30:43,v0.5.0,P005-scout,NIFTY50,1w,7c6b6b12b9d0,"scout flags, next five days against the other members",up_next5d,0.000643796
+2026-12-22T15:30:43,v0.5.0,P005-scout,NIFTY50,1w,7c6b6b12b9d0,"scout flags, next five days against the other members",up_tstat,0.40689
+2026-12-22T15:30:43,v0.5.0,P005-scout,NIFTY50,1w,7c6b6b12b9d0,"scout flags, next five days against the other members",down_flags,1083
+2026-12-22T15:30:43,v0.5.0,P005-scout,NIFTY50,1w,7c6b6b12b9d0,"scout flags, next five days against the other members",down_next5d,-0.00130488
+2026-12-22T15:30:43,v0.5.0,P005-scout,NIFTY50,1w,7c6b6b12b9d0,"scout flags, next five days against the other members",down_tstat,-0.675107

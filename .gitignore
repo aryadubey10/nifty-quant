@@ -1,0 +1,19 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+state/
+signals/
+rankings/
+desk/20*/
+simulator.html
+docs/simulator.png
+simulator_data.json
+third_party/
+*.log
+.DS_Store
+# old downloads: the zip and simulator.html inside contain price data
+archive/v5-download/
+# real NIFTYBEES prices; rebuild with `quant research s1-trades`
+research/s1_trades.csv

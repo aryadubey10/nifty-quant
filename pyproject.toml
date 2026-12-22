@@ -1,0 +1,27 @@
+[project]
+name = "nifty-quant"
+version = "0.5.0"
+description = "An honest research and paper-trading engine for Indian shares"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0", "pandas>=2.2", "pyarrow>=17", "requests>=2.32"]
+
+[project.scripts]
+quant = "quant.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[project.optional-dependencies]
+# Only for the Kronos challenger (plan, Task 10). Also needs a clone of the Kronos repository.
+kronos = ["torch>=2.0", "einops>=0.8", "huggingface_hub>=0.33", "safetensors>=0.6", "tqdm>=4.67"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quant"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,3 @@
+# Shares the engine must never buy, for example those on NSE's ASM or GSM surveillance lists.
+# until may be left empty. The engine still sells a blocked share it already holds.
+cid,from,until,reason

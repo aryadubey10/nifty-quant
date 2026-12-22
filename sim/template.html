@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>NIFTY strategy simulator</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>NIFTY strategy simulator</h1>
+    <p id="subtitle"></p>
+  </div>
+  <div class="top-actions">
+    <span id="check" class="badge"></span>
+    <button id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+  </div>
+</header>
+
+<p id="notice" class="notice"></p>
+
+<section id="tiles" class="tiles" aria-label="Result"></section>
+
+<main class="grid">
+  <section class="card chart-card" aria-label="Price chart">
+    <div class="bar">
+      <label class="field">Company <select id="company"></select></label>
+      <div id="overlays" class="toggles" role="group" aria-label="Chart lines"></div>
+      <button id="fit" type="button">Show test days</button>
+    </div>
+    <div class="chart-wrap">
+      <div id="legend" class="legend" aria-live="off"></div>
+      <div id="chart"></div>
+    </div>
+    <div class="replay" role="group" aria-label="Replay">
+      <button id="back" type="button" aria-label="One day back">◀</button>
+      <button id="play" type="button">Play</button>
+      <button id="forward" type="button" aria-label="One day forward">▶</button>
+      <input id="cursor" type="range" step="1" aria-label="Day shown">
+      <output id="today"></output>
+      <label class="field">Speed <select id="speed"><option value="1200">Slow</option><option value="600" selected>Normal</option><option value="200">Fast</option></select></label>
+    </div>
+    <p id="story" class="story"></p>
+  </section>
+
+  <aside class="card side">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="settings" aria-selected="true">Settings</button>
+      <button type="button" role="tab" data-tab="desk" aria-selected="false">Desk</button>
+      <button type="button" role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+    </div>
+    <div id="tab-settings" role="tabpanel"></div>
+    <div id="tab-desk" role="tabpanel" hidden></div>
+    <div id="tab-analysis" role="tabpanel" hidden></div>
+  </aside>
+
+  <section class="card" aria-label="Account value">
+    <h2>Account value</h2>
+    <p class="hint" id="equity-hint"></p>
+    <div class="chart-wrap"><div id="equity-legend" class="legend"></div><div id="equity"></div></div>
+  </section>
+
+  <section class="card" aria-label="Profit and loss by trade">
+    <h2>Where the money was made and lost</h2>
+    <p class="hint">Each bar is one trade, after costs. Click one to see it on the chart.</p>
+    <div id="bars" class="bars"></div>
+  </section>
+
+  <section class="card wide" aria-label="All trades">
+    <div class="bar">
+      <h2>Every trade</h2>
+      <button id="csv" type="button">Save as CSV</button>
+    </div>
+    <div class="scroll"><table id="trades"></table></div>
+    <p id="skipped" class="hint"></p>
+  </section>
+
+  <section class="card wide" aria-label="Five year comparison">
+    <h2>The longer picture, 2017 to 2021</h2>
+    <p class="hint" id="long-hint"></p>
+    <div class="long"><div id="long"></div><div class="scroll"><table id="long-table"></table></div></div>
+  </section>
+</main>
+
+<footer>
+  <p id="source"></p>
+  <p>Charts by <a href="https://www.tradingview.com/" rel="noopener">TradingView</a> Lightweight Charts™ (Apache 2.0). A learning tool, not investment advice.</p>
+</footer>
+
+<script>/*CHARTS*/</script>
+<script>/*ENGINE*/</script>
+<script>const DATA = /*DATA*/null;</script>
+<script>/*APP*/</script>
+</body>
+</html>

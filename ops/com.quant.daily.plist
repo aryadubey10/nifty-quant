@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Weekday mornings at 7:30. Replace PROJECT_FOLDER with the full path, then:
+     cp ops/com.quant.daily.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.quant.daily.plist
+     The Mac must be awake and set to India time. For the evening preview, make a second copy with another Label,
+     18:30, and "evening". -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.quant.daily</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>-lc</string><string>"PROJECT_FOLDER/ops/daily.sh" morning</string></array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>PROJECT_FOLDER/state/daily.log</string>
+  <key>StandardErrorPath</key><string>PROJECT_FOLDER/state/daily.log</string>
+</dict>
+</plist>
