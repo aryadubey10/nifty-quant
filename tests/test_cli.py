@@ -184,7 +184,8 @@ def bars_on_disk(root):
     return {p.name: p.read_bytes() for p in (root / "data/bars").iterdir()}
 
 
-def test_the_evening_ranking_is_the_one_the_stored_day_would_give(evening, root, world, monkeypatch, cfg):
+def test_the_evening_ranking_is_the_one_the_stored_day_would_give(evening, root, world):
+    from quant.config import Config
     from quant.dataset import open_dataset
     from quant.ids import CompanyIds
     from quant.rankings import rank_preview
@@ -192,14 +193,8 @@ def test_the_evening_ranking_is_the_one_the_stored_day_would_give(evening, root,
     assert evening("rank", "--mode", "preview") == 0
     got = pd.read_csv(root / f"rankings/preview/{LAST}.csv")
     assert bars_on_disk(root) == before and not (root / "state").exists()        # nothing is stored or learned
-    real = Config_of(root)
-    want = rank_preview(open_dataset(real, LAST, world), root / "elsewhere", CompanyIds.load(world / "vendor/pit-universe")).table
+    want = rank_preview(open_dataset(Config.load(root / "config/default.toml"), LAST, world), root / "elsewhere", CompanyIds.load(world / "vendor/pit-universe")).table
     assert got["symbol"].tolist() == want["symbol"].tolist() and got["score_1m"].tolist() == pytest.approx(want["score_1m"].tolist(), rel=1e-4)
-
-
-def Config_of(root):
-    from quant.config import Config
-    return Config.load(root / "config/default.toml")
 
 
 def test_the_simulator_can_include_today(evening, root):

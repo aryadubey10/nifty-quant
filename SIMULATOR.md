@@ -6,20 +6,22 @@
 
 ## What the past month showed
 
-The plan's own settings (S2, ten shares, ₹1,20,000), from the decision on 18 November 2026 to 18 December 2026:
+The plan's own settings (S2, ten shares, ₹1,20,000), from the decision on 23 November 2026 to 22 December 2026:
 
 | | |
 |---|---|
-| Account | ₹1,20,254, up ₹254 (**+0.21%**) after costs |
-| The same money left in NIFTYBEES | **+2.20%** |
-| Finished trades | 2, both profits: TECHM +₹1,071, BSE +₹745 |
-| Still held | 10 shares, together −₹1,562. Best HINDALCO +₹574, worst TATASTEEL −₹998 |
-| Charges paid | ₹217 |
-| Deepest fall from a peak | 3.2% |
+| Account | ₹1,21,242, up ₹1,242 (**+1.04%**) after costs |
+| The same money left in NIFTYBEES | **+0.35%** |
+| Finished trades | None yet |
+| Still held | 10 shares, together +₹1,242. Best BSE +₹1,472, worst ONGC −₹349 |
+| Charges paid | ₹132 |
+| Deepest fall from a peak | 2.6% |
 
-So the strategy made a little money and did worse than holding the index. **A month can't tell you whether a strategy works.** This one holds 21 trading days and 2 finished trades. If you start on 2 November instead, the same strategy lost 0.2% while NIFTYBEES gained 10.7%. Use the simulator to see how the engine behaves, not to pick settings.
+So the strategy did a little better than holding the index. **A month can't tell you whether a strategy works.** This one holds 20 trading days and no finished trade. If you start on 2 November instead, the same strategy lost 2.0% while NIFTYBEES gained 9.2%. Use the simulator to see how the engine behaves, not to pick settings.
 
 ## Reading the screen
+
+**Under the title.** The days shown, and how many days the month model had learned from by the last of them. The newest 21 trading days are never in that count, because their month isn't over, so nobody knows yet whether the model's choice was right.
 
 **Top row.** Account value, profit or loss, what NIFTYBEES did on the same days, money from finished trades, profit or loss on shares still held, and charges.
 
@@ -63,7 +65,7 @@ Every change reruns the test at once. **Start from** loads a ready-made set, and
 | Rank by the next | month | Which model picks the shares: day, week, month or year |
 | Decide every | month-end | How often S2 chooses again: month-end, week-end or every day |
 | Starting money | ₹1,20,000 | With a small amount, expensive shares don't fit their slot and are skipped |
-| First decision | 18 Nov 2026 | The buys happen at the next morning's opening price |
+| First decision | 23 Nov 2026 | The buys happen at the next morning's opening price |
 | How many | 10 | Shares held at once |
 | Keep while ranked | 20 | A share is kept until its rank is worse than this |
 | Most new names at once | 10 | A lower number means less trading (from Kronos) |
@@ -83,7 +85,7 @@ Every change reruns the test at once. **Start from** loads a ready-made set, and
 
 **Things worth trying**
 
-- Set *Decide every* to day and *Rank by the next* to day. The day model has the clearest signal, and costs still eat it.
+- Set *Decide every* to day. On 2015 to 2021 that cost more than half of the yearly return (P007). Then set *Rank by the next* to day too: the day model has the clearest signal, and costs still eat it.
 - Set *Costs* to 0, then 1, then 2.
 - Switch on *Use stops* and look at which trades end earlier.
 
@@ -92,12 +94,12 @@ Every change reruns the test at once. **Start from** loads a ready-made set, and
 ## Keeping it up to date
 
 ```bash
-uv run quant data import-community
-uv run quant sim build
+uv run quant data update           # free prices, plus Upstox's newest days. Without a token: import-community
+uv run quant sim build --today     # after 6 PM. In the morning, leave out --today
 open simulator.html
 ```
 
-The free prices are refreshed about once a week. The starting date moves with them, so the page always opens on the latest month.
+`--today` uses today's closing prices without saving them. The free prices alone are refreshed about once a week. The starting date moves with them, so the page always opens on the latest month.
 
 **Other periods.** Any window on or after 2 November 2026 works, and so does any window between January 2017 and December 2021:
 
@@ -105,7 +107,7 @@ The free prices are refreshed about once a week. The starting date moves with th
 uv run quant sim build --start 2020-02-03 --end 2020-04-30 --out crash.html
 ```
 
-In that file, choose 3 February 2020 as the first decision to see the 2020 crash. S2 lost 14.8% and NIFTYBEES 16.3%.
+In that file, choose 3 February 2020 as the first decision to see the 2020 crash. S2 lost 10.3% and NIFTYBEES 16.3%.
 
 **January 2022 to October 2026 is refused.** Those years are locked for the final exam in the plan (Part 4). Looking at results there, even once and only out of curiosity, would spoil the one fair test left.
 
@@ -115,8 +117,8 @@ In that file, choose 3 February 2020 as the first decision to see the 2020 crash
 
 - **It uses one price a day for trading.** Orders fill at the opening price plus slippage. Real orders may do better or worse.
 - **Dividends are left out,** for the strategy and for NIFTYBEES.
-- **It isn't live.** It uses finished days up to the newest price file. Today's prices are never used.
-- **Prices come from a volunteer's copy of NSE's daily files.** It isn't official. No unexplained jumps are left in the NIFTY 50 prices, and Task 2 of the plan compares them with Upstox's.
+- **It isn't live.** It uses finished days only. A day that is still going on is never used.
+- **Prices come from a volunteer's copy of NSE's daily files,** with the newest days from Upstox. The copy isn't official. For the past year, both sources agree to the paisa on closing prices, and no unexplained jumps are left in the NIFTY 50 prices.
 - **Don't publish the file.** It contains NSE price data, and the price files carry no licence.
 
 ## For developers

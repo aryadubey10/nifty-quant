@@ -20,4 +20,4 @@ Run on 22 December 2026, on 2015 to 2021, with the every-day learning of P006.
 | S2, trades | 195 | 821 |
 | S2, charges on ₹1,20,000 | ₹9,131 | ₹33,882 |
 
-**Killed.** It had to win by 1 point a year and lost by more than 8. I expected a loss of 1 to 3 points, so trading often is even more costly than I thought. The direction was right: four times the trades, nearly four times the charges. Month-ends stay the plan's choice. `portfolio.decide=day` still works in the simulator and on paper, to watch the cost of impatience.
+**Killed.** It had to win by 1 point a year and lost by more than 8. I expected a loss of 1 to 3 points, so trading often is even more costly than I thought. The direction was right: four times the trades, nearly four times the charges. On corrected prices (see P006) it is 5.4% against 16.8%. Month-ends stay the plan's choice. `portfolio.decide=day` still works in the simulator and on paper, to watch the cost of impatience.

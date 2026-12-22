@@ -13,14 +13,14 @@ The simulator has its own guide, `SIMULATOR.md`.
 
 ## Start here
 
-**The most important finding so far: nothing in this project has beaten simply holding the NIFTY 50 ETF, NIFTYBEES.** On ₹1,20,000 from 2017 to 2021, holding made 16.2% a year. The ten-share strategy made 12.5% and the trend strategy 12.3%, both with a smaller worst fall (20% against 35%). So real money has no reason to follow either strategy today. The project is worth building for what you learn, what you can show, and the chance that a later idea does pass. Details are in `research/REPORT.md`.
+**The most important finding so far: nothing in this project has beaten simply holding the NIFTY 50 ETF, NIFTYBEES.** On ₹1,20,000 from 2017 to 2021, holding made 16.2% a year, the ten-share strategy 16.8% and the trend strategy 12.3%. The small lead is within luck, and after tax the ten-share strategy is behind (about 14.1% against 16.1%). Both strategies had a smaller worst fall (about 20% against 35%). So real money has no reason to follow either strategy today. The project is worth building for what you learn, what you can show, and the chance that a later idea does pass. Details are in `research/REPORT.md`.
 
 **What's built, and what's left**
 
 | Piece | State |
 |---|---|
-| Prices, membership, calendar, costs | Built. Free prices refresh about weekly. Upstox is written but has not met the real service (Task 2) |
-| Features, four learning models, rankings with reasons | Built and trained on NIFTY 50 development data |
+| Prices, membership, calendar, costs | Built. Free history, plus Upstox's newest days, so prices are complete up to yesterday (Task 2) |
+| Features, four learning models, rankings with reasons | Built. Settings chosen on 2015 to 2021. The day, week and month models learn from every trading day whose result is known |
 | Strategies S0, S1, S2, stops, safety rules | Built. The same engine runs the backtest, paper and orders |
 | Scout, filter, bear, brief | Built, as code |
 | News reader and helper bots | Role files written (Tasks 9 and 15) |
@@ -150,7 +150,7 @@ The aim is learning how markets, data, models and honest testing work. Real mone
 | Long or short? | **Buy only, no borrowing, no F&O** | You can't lose more than you put in. |
 | Model | **Online ridge regression** on 9 features, one per horizon | It updates exactly with each new batch, is hard to overfit, and explains every rank. Kronos runs beside it as a challenger. |
 | Prices now | **A volunteer's copy of NSE's daily files on GitHub** [19] | Free, no account, real prices up to 18 December 2026, refreshed about weekly. It is unofficial and excludes dividends. Splits and demergers are fixed in `config/corporate_events.csv`. |
-| Prices for daily use | **Upstox API with an Analytics Token** (Task 2) | Free with an account, with candles from January 2000 [5][6]. The token is read-only and lasts a year [20]. |
+| Prices for daily use | **The free history, plus the newest days from the Upstox API with an Analytics Token** (Task 2) | Free with an account, with candles from January 2000 [5][6]. The token is read-only and lasts a year [20]. |
 | Index membership | **`marketcalls/india-index-pit-universe`**, pinned to commit `10bd1e25f93327b8b2d5f199ffcdc23bfe4c9b97` | MIT licence. Month-end lists from January 2015 to November 2026 [7][18]. It is an unofficial reconstruction. |
 | TradingView | **For learning, for checking S1, and for the simulator's charts** | A Pine strategy tests one chart at a time. It can't rank 50 stocks. |
 
@@ -192,7 +192,7 @@ Zerodha delivery rates, checked September 2026 [9]. Brokerage is ₹0, but other
 2. **The holdout is locked.** Development data ends on 2021-12-31. The holdout is **2022-01-01 to 2026-10-31**. It is opened exactly twice: once for S1 on NIFTYBEES alone (Task 5) and once for the NIFTY 500 models (Task 12). The NIFTY 50 models are never tested on it. Live models may *learn* from those dates, so that today's ranking is current, but nothing may show a return, rank IC or past ranking for them.
 3. **Days after 2026-10-31 are for the simulator and paper trading.** Version 4 locked November 2026 as well. The end moved by one month so that the simulator could show the past month. It was decided before any result was looked at, and it leaves 58 months instead of 59. Don't move it again. The simulator's days are never evidence for a setting.
 4. **Every experiment is logged** in `research/trials.csv`. Never delete rows.
-5. **At most 9 settings for each of `1d`, `1w` and `1m` per universe, and exactly 1 for `1y`**, plus 20 trials a quarter for all proposals together. The code refuses more. The NIFTY 50 settings are used up, and so are 5 of this quarter's 20.
+5. **At most 9 settings for each of `1d`, `1w` and `1m` per universe, and exactly 1 for `1y`**, plus 20 trials a quarter for all proposals together. The code refuses more. The NIFTY 50 settings are used up, and so are 8 of this quarter's 20 (last quarter of 2026).
 6. **No live order code until Gate C passes.** No task in this file may call a broker's order endpoint.
 7. **Secrets** come from environment variables (`UPSTOX_TOKEN`), kept in `.env`. Never print a token. `.env`, `data/`, `state/`, `signals/`, `rankings/`, daily `desk/` folders and `simulator.html` are in `.gitignore`.
 8. **Never invent market data.** If a download fails, stop and say so. Made-up prices belong only in `tests/`.
@@ -277,7 +277,7 @@ data/ state/ rankings/ signals/     made by the program, not committed
 
 | Run | Prices used | What it does |
 |---|---|---|
-| **Evening preview**, 6:30 PM on T | Stored days, plus T's finished bar from the Intraday API | Writes a ranking marked `preview`. Models don't learn, and no orders are written. |
+| **Evening preview**, 6:30 PM on T | Stored days, plus T's finished bar from the Intraday API, in memory only | Writes a ranking marked `preview`. Models don't learn, and no orders are written. It refuses if a stored day is missing before T. `quant sim build --today` uses the same prices. |
 | **Morning final**, 7:30 AM on the next trading day | T's official bar from the Historical API, which appears around 7 AM [22] | Models learn, then the final ranking and order files are written before the 9:15 open. |
 
 If T's official bar is missing at 7:30, try again at 8:00 and 8:30. If it is still missing, keep the last good ranking, mark it `stale: information only` with its age in days, and write no orders. The same applies if more than 5% of the universe has no bar for T.
@@ -297,6 +297,8 @@ Two things are never done, because each creates the bias it looks like it remove
 | `1w` | week-ends | the next week-end | 52 | 104 batches |
 | `1m` | month-ends | the next month-end | 12 | 24 batches |
 | `1y` | month-ends | the month-end 12 months later | 12 | 24 batches |
+
+**Learning every day.** The `1w` and `1m` models take a lesson from **every trading day**, not only from step dates (P006). Such a lesson ends at the close 5 or 21 trading days after T, and is used only after that close. So on any day the only days left out are those whose result does not exist yet. Step dates still decide when the first score counts and when rank IC is measured. Lessons that start a day apart overlap, so the error of a score is widened by √5 or √21. `1y` still learns at month-ends. `learn = "steps"` in `config/default.toml` brings the old way back, and `quant learned` lists the days.
 
 **Label.** For `1w`, `1m` and `1y`: `y(T) = close(E) / open(T+1) − 1`. For `1d`: `y(T) = open(T+2) / open(T+1) − 1`, because a 1-day position is held overnight from one open to the next. (Open to close on the same day would be an intraday trade.) Then subtract the average across that day's universe. If a stock has no bar at E, use its last close before E and flag it. A label is used only after the close of E.
 
@@ -320,7 +322,7 @@ This gives the same weights as refitting on all past batches with older ones cou
 3. Holdings are valued at today's close.
 4. On a decision day, new orders replace any that are still waiting.
 
-**Portfolio (S2).** A slot is `equity × 0.98 × exposure / 10`. Keep a holding while its 1m rank is 20 or better, and replace the rest with the best-ranked stocks not held, at most `max_swaps` new names at once. Buy whole shares, and skip a share that costs more than its slot. A kept holding is resized only when it is more than 25% away from its slot. When NIFTYBEES closes below its 200-day average on T, exposure is 50% instead of 100%. Shares on the blocklist are never bought.
+**Portfolio (S2).** `decide` in `[portfolio]` says how often S2 chooses: month-ends (the plan's choice), week-ends or every day. Deciding every day cost more than half of the yearly return (P007). A slot is `equity × 0.98 × exposure / 10`. Keep a holding while its 1m rank is 20 or better, and replace the rest with the best-ranked stocks not held, at most `max_swaps` new names at once. Buy whole shares, and skip a share that costs more than its slot. A kept holding is resized only when it is more than 25% away from its slot. When NIFTYBEES closes below its 200-day average on T, exposure is 50% instead of 100%. Shares on the blocklist are never bought.
 
 **Fills.** Buys at open × 1.001, sells at open × 0.999, plus all charges. The 0.1% is an assumption, to be replaced with measured slippage from live trading.
 
@@ -375,27 +377,27 @@ The engine is written, so these tasks connect it, check it against the outside w
 - [ ] `uv sync`, then `uv run pytest -q`. Expected: everything passes. Without Node.js, the browser-engine tests are skipped.
 - [ ] `uv run quant data import-community`. Expected: 83 companies, and only `CAIRN` missing.
 - [ ] `uv run quant data verify`. Expected: coverage 99.79%, and no gaps.
-- [ ] `uv run quant research compare`. Expected: S0 16.2%, S2 12.5% and S1 12.3% a year for 2017 to 2021. Small differences mean the free price files were corrected since. Large ones need an explanation before going on.
+- [ ] `uv run quant research compare`. Expected: S0 16.2%, S2 16.8% and S1 12.3% a year for 2017 to 2021. Small differences mean the free price files were corrected since. Large ones need an explanation before going on.
 - [ ] `uv run quant sim build`, then open `simulator.html`. The badge at the top right must say "✓ Matches the Python engine".
 - [ ] Explain to the user, in simple words, how one trading day works in `engine.py`.
 
 ### Task 2. Connect Upstox
 
-`upstox.py` was written from the documentation and tested with imitation replies only.
+**Done on 22 December 2026, in a different way than first planned.** Upstox has no prices for companies that no longer exist, so taking everything from it would bring back survivorship bias. `source = "community+upstox"` keeps the free history and adds only the newest finished days. Details are in `REPORT.md`, *Upstox against the free files*.
 
-- [ ] The user puts an **Analytics Token** [20] in `.env` as `UPSTOX_TOKEN=...`. Never print it.
-- [ ] Download three companies first, one of them with an ISIN change (HDFCBANK). Compare the reply's shape with `parse_candles`. Fix the code and the test replies if they differ.
-- [ ] Set `source = "upstox"`, download into a copy of the folder with `quant data sync --all`, and run `quant data verify`. The limits are 50 requests a second, 500 a minute and 2,000 per 30 minutes; the code sends one a second.
-- [ ] A gap where two ISINs join probably means the older part isn't adjusted for a split. Ask the user to confirm the ratio from the company's notice before changing anything.
-- [ ] Compare daily closes with the community prices for all members. List every difference above 0.5%. Check the rows in `config/corporate_events.csv` whose basis says "from memory" against the companies' notices too.
-- [ ] Find out from three past events whether Upstox adjusts for splits, bonuses and dividends. Upstox staff have confirmed it for a bonus but not for dividends [10]. Set `prices_include_dividends`, and write the answer in `REPORT.md`.
-- [ ] Run `quant research compare` on the new prices. If S0, S1 or S2 moves by more than 1 point a year, find the reason.
+- [x] The user puts an **Analytics Token** [20] in `.env` as `UPSTOX_TOKEN=...`. Never print it.
+- [x] Compare the real replies with `parse_candles`. Two faults fixed, with tests: some days arrive twice, and one refused ISIN stopped the whole download.
+- [x] Compare daily closes with the community prices for all members. Present members agree to the paisa over the past year.
+- [x] Find out what Upstox adjusts for: splits and bonuses yes, demergers no. Older prices of some companies look adjusted for large dividends. `prices_include_dividends` stays false.
+- [x] Add the missing volume corrections for BSE, Trent and Tech Mahindra, from public notices.
+- [ ] Check the rows in `config/corporate_events.csv` whose basis says "from memory" against the companies' notices.
+- [ ] When `quant data update` prints a note about a company, look at its notice before adding a row to `config/corporate_events.csv`.
 
 ### Task 3. Holidays and members for 2027
 
 Without this the program stops on 31 December 2026.
 
-- [ ] The user finds NSE's official 2027 holiday circular. Type it into `config/holidays.csv`, and any special sessions into `config/special_sessions.csv`. Never guess a date.
+- [ ] NSE released the 2027 list on 22 December 2026, according to the press. The user checks it against NSE's official 2027 holiday circular. Type it into `config/holidays.csv`, and any special sessions into `config/special_sessions.csv`. Never guess a date.
 - [ ] `quant universe update` once a month. Look at the changes it lists. A "new" ISIN is often an old company with a new number, so check the company's name before running it again with `--accept`.
 - [ ] Test: with the new list, `next_day(2026-12-31)` is the first trading day of 2027.
 
@@ -419,7 +421,7 @@ Without this the program stops on 31 December 2026.
 
 ### Task 6. The daily job on the Mac
 
-- [ ] Run `ops/daily.sh morning` by hand on two days. With community prices it normally ends with code 2 (stale), because they arrive weekly. That is correct. Daily use needs Task 2.
+- [ ] Run `ops/daily.sh morning` by hand on two days. Before about 7 AM it ends with code 2 (stale), because Upstox has not published yesterday's final prices yet. That is correct.
 - [ ] Run `ops/daily.sh evening` after 6 PM, and check that the preview changes nothing in `state/models/`.
 - [ ] Install `ops/com.quant.daily.plist` as its comment explains. Set the Mac's time zone to India.
 - [ ] Create a file named `STOP` and check that nothing runs. Delete it.
@@ -427,12 +429,12 @@ Without this the program stops on 31 December 2026.
 ### Task 7. Practise the real-account record
 
 - [ ] In a copy of the folder, record a deposit, a buy, a sale and a withdrawal with `quant real ...`, and explain each line of `quant real status` to the user.
-- [ ] Run `quant signal`. With last week's community prices it must say "Stale" and write no file. With fresh Upstox prices it must write a file with no orders, and say that Gates A and C have not passed.
+- [ ] Run `quant signal`. With old prices it must say "Stale" and write no file. After `quant data update` it must write a file with no orders, and say that Gates A and C have not passed.
 - [ ] Ask the user whether anything in the order file is unclear, and fix the wording.
 
 ### Task 8. Paper trading, and Gate C
 
-- [ ] Finish Task 2 first, because paper trading needs a price for every day. Then start both accounts: `quant paper step`. `paper_s1` has ₹10,000 and `paper_s2` ₹1,20,000. S2 buys nothing until the first month-end.
+- [ ] Start both accounts: `quant paper step`. `paper_s1` has ₹10,000 and `paper_s2` ₹1,20,000. S2 buys nothing until the first month-end.
 - [ ] The daily job then moves them forward. A missed day is caught up from stored prices.
 - [ ] `quant paper report` compares them with a backtest over the same days.
 
@@ -508,7 +510,7 @@ You may start this while Gate C is still running.
 
 Start this only when at least one horizon has passed in `gates.json`.
 
-- [ ] Let the `researcher` role write proposal P006. The user approves it before the run.
+- [ ] Let the `researcher` role write proposal P008. The user approves it before the run.
 - [ ] Read the result together. Is it better than luck, after counting all trials?
 
 ### Task 16. Show it
@@ -626,6 +628,19 @@ Your idea matches how quant firms split the work: a trading desk that acts on si
 4. Approve each opening of the holdout (Tasks 5 and 12), and each promotion.
 
 ---
+
+## What changed after version 5
+
+On 22 December 2026, at the user's request:
+
+| Change | Where |
+|---|---|
+| The week and month models learn from every trading day, as soon as its result is known | Part 5, P006 |
+| How often S2 decides is a setting. Every day was tested, and lost badly | Part 5, P007 |
+| Prices are complete up to yesterday: free history plus Upstox's newest days | Task 2, `quant data update` |
+| `quant learned`, and `quant sim build --today` | `src/quant/README.md` |
+| Volumes corrected for BSE, Trent and Tech Mahindra, which moved S2's result by about a point a year | `REPORT.md`, *Corrections* |
+| On a Mac that syncs its Desktop with iCloud, the Python environment lives in `venv.nosync` | `README.md` |
 
 ## What changed from version 4
 

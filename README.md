@@ -4,7 +4,7 @@ A research and paper-trading engine for Indian shares, with a **browser simulato
 
 It never places an order. It's a learning project, not investment advice.
 
-**Where it stands (December 2026): nothing here has beaten simply holding the NIFTY 50 ETF, NIFTYBEES.** From 2017 to 2021, holding made 16.2% a year. The ten-share model strategy made 12.5% and the trend strategy 12.3%, both with smaller worst falls (20% against 35%). The strategies, the training data and the test data are explained in [`src/quant/README.md`](src/quant/README.md).
+**Where it stands (December 2026): nothing here has beaten simply holding the NIFTY 50 ETF, NIFTYBEES.** From 2017 to 2021, holding made 16.2% a year, the ten-share model strategy 16.8% and the trend strategy 12.3%. That small lead is within luck, and tax reverses it: about 14.1% a year for the model strategy against 16.1% for holding. Both strategies had smaller worst falls (about 20% against 35%). The strategies, the training data and the test data are explained in [`src/quant/README.md`](src/quant/README.md).
 
 ---
 
@@ -24,10 +24,11 @@ open simulator.html                   # or double-click it
 
 The repository holds no price data. `import-community` downloads it to `data/`, and `sim build` packs it into one HTML file. That file needs no internet and no installation, and it isn't committed, because the prices can't be republished (see *Data and licences*).
 
-**If `uv run quant` says `No module named 'quant'`** on macOS, uv marked one of its install files as hidden, and Python 3.13 skips hidden ones. Run this once after `uv sync`:
+**If `uv run quant` says `No module named 'quant'`** on a Mac, your Desktop or Documents folder probably syncs with iCloud. iCloud marks everything inside `.venv` as hidden, and Python ignores hidden link files. Clearing the mark doesn't help, because it comes back within a second. Give the folder a name that iCloud leaves alone (this fixed it on the Mac where it was found):
 
 ```bash
-chflags nohidden .venv/lib/python3.*/site-packages/*.pth
+mv .venv venv.nosync && ln -s venv.nosync .venv && chflags nohidden venv.nosync
+uv sync --reinstall-package nifty-quant
 ```
 
 ---
@@ -108,12 +109,14 @@ Every change reruns the test at once. **Start from** loads a ready-made set, and
 ## Other periods
 
 ```bash
-uv run quant data import-community    # newest prices, refreshed about weekly
+uv run quant data import-community    # newest free prices, refreshed about weekly
+uv run quant data update              # the same, plus Upstox's newest days (needs UPSTOX_TOKEN in .env)
 uv run quant sim build                # the latest weeks again
+uv run quant sim build --today        # after 6 PM, with today's closing prices too (needs the token)
 uv run quant sim build --start 2020-02-03 --end 2020-04-30 --out crash.html
 ```
 
-Any window after 31 October 2026 works, and so does any window between January 2017 and December 2021. In `crash.html`, choose 3 February 2020 as the first decision to see the 2020 crash: S2 lost 14.8% and NIFTYBEES 16.3%.
+Any window after 31 October 2026 works, and so does any window between January 2017 and December 2021. In `crash.html`, choose 3 February 2020 as the first decision to see the 2020 crash: S2 lost 10.3% and NIFTYBEES 16.3%.
 
 **January 2022 to October 2026 is refused.** Those years are locked as the final, one-time test of the strategy. Looking at results there, even once out of curiosity, would spoil the only fair test left.
 
@@ -123,7 +126,7 @@ Any window after 31 October 2026 works, and so does any window between January 2
 
 - **One price a day.** Orders fill at the opening price plus slippage. Real orders may do better or worse.
 - **No dividends,** for the strategy or for NIFTYBEES.
-- **It isn't live.** It uses finished days up to the newest price file, never today's prices.
+- **It isn't live.** It uses finished days only, never a day that is still going on.
 - **Unofficial prices.** They come from a volunteer's copy of NSE's daily files.
 
 ---
@@ -138,7 +141,7 @@ Any window after 31 October 2026 works, and so does any window between January 2
 | [`QUANT_PLAN.md`](QUANT_PLAN.md) | The full build plan and what's left |
 | [`CLAUDE.md`](CLAUDE.md) | Rules Claude Code follows in this repository |
 
-Tests: `uv run pytest -q` (157 tests, about 30 seconds). With Node.js installed, 12 of them check that the browser engine and the Python engine give the same fills and final value.
+Tests: `uv run pytest -q` (196 tests, about a minute). With Node.js installed, 12 of them check that the browser engine and the Python engine give the same fills and final value.
 
 ## Data and licences
 
