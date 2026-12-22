@@ -228,3 +228,39 @@ def test_what_each_model_has_learned_from_can_be_shown(run, data, capsys):
     assert str(days[-3]) in line["day"] and str(days[-6]) in line["week"] and str(days[-22]) in line["month"]
     assert all(str(LAST) in line[k] for k in ("day", "week", "month"))
     assert "every day" in line["month"] and "month-ends" in line["year"]
+
+
+# --- virtual accounts you open yourself
+def test_opening_and_watching_a_virtual_account(evening, root, monkeypatch, capsys):
+    """Opened in the morning on yesterday's prices, looked at that evening, moved forward the next morning."""
+    monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 16, 8, 0))
+    assert evening("paper", "start", "lakh", "--strategy", "S2", "--cash", "100000") == 0
+    said, day_before = capsys.readouterr().out, "2022-03-15"
+    orders = json.loads((root / f"signals/lakh/{day_before}.json").read_text())
+    assert orders["orders"] and orders["valid_until"] == str(LAST) and all(o["symbol"] in said for o in orders["orders"])
+    assert "pretend" in said and json.loads((root / "state/accounts/lakh.json").read_text())["opened_at"] == "2022-03-16T08:00"
+    opened = (root / "state/accounts/lakh.json").read_bytes()
+
+    monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 16, 18, 30))
+    assert evening("paper", "show", "--today") == 0
+    look = capsys.readouterr().out
+    assert str(LAST) in look and "not recorded" in look and (root / "state/accounts/lakh.json").read_bytes() == opened
+
+    store, world = Store(root / "data/bars"), upstox.Upstox()                 # overnight, the day's prices are stored
+    for path in (root / "data/bars").glob("*.parquet"):
+        name = path.stem
+        if name in ("NIFTY 50", "CO07"):
+            continue
+        key = "NSE_EQ|ETF" if name == "NIFTYBEES" else f"NSE_EQ|INE{COMPANIES.index(name):03d}A01012"
+        store.upsert(name, world.today(key))
+    monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 17, 7, 30))
+    assert evening("paper", "step") == 0 and "lakh" in capsys.readouterr().out
+    assert evening("paper", "show") == 0
+    value = [x for x in look.splitlines() if "Worth" in x]
+    assert value and value[0] in capsys.readouterr().out                       # last night's look was right
+
+
+def test_a_virtual_account_is_not_opened_on_old_prices(run, root, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 21, 8, 0))
+    assert run("paper", "start", "lakh") == 2 and "quant data update" in capsys.readouterr().out
+    assert not (root / "state").exists() and run("paper", "show") == 1

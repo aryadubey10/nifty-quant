@@ -141,7 +141,7 @@ Any window after 31 October 2026 works, and so does any window between January 2
 | [`QUANT_PLAN.md`](QUANT_PLAN.md) | The full build plan and what's left |
 | [`CLAUDE.md`](CLAUDE.md) | Rules Claude Code follows in this repository |
 
-Tests: `uv run pytest -q` (196 tests, about a minute). With Node.js installed, 12 of them check that the browser engine and the Python engine give the same fills and final value.
+Tests: `uv run pytest -q` (206 tests, about a minute). With Node.js installed, 12 of them check that the browser engine and the Python engine give the same fills and final value.
 
 ## Data and licences
 

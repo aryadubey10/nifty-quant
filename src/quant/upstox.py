@@ -63,14 +63,18 @@ class Upstox:
             raise UpstoxError(f"HTTP {r.status_code}, and the reply was not JSON") from e
 
     def history(self, key: str, start: date, end: date) -> pd.DataFrame:
-        """Finished days. At most ten years per request, so long ranges are split."""
-        parts = []
-        while start <= end:
-            stop = min(end, start + timedelta(days=3650))
+        """The days from start to end. At most ten years per request, so long ranges are split.
+
+        Just after midnight the service leaves out yesterday if it is the last day asked for. So one
+        day more is asked for, and anything after `end` is dropped, because it may not be finished."""
+        parts, ask = [], end + timedelta(days=1)
+        while start <= min(end, ask):
+            stop = min(ask, start + timedelta(days=3650))
             url = f"{API}/{quote(key, safe='')}/days/1/{stop.isoformat()}/{start.isoformat()}"
             parts.append(parse_candles(self._call(url)))
             start = stop + timedelta(days=1)
-        return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=COLUMNS)
+        got = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=COLUMNS)
+        return got[got["date"] <= end].reset_index(drop=True)
 
     def today(self, key: str) -> pd.DataFrame:
         """Today's bar, for the evening preview only."""

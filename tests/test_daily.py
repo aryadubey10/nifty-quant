@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from conftest import LAST
-from quant import paper
+from quant import engine, paper
 from quant.accounts import RealAccount, Refused
 from quant.actions import Action
 from quant.dataset import open_dataset
@@ -144,6 +144,67 @@ def test_a_split_needs_your_confirmation_and_then_changes_nothing(root, cfg, sho
         paper.step(data, "paper_s2", root, [Action(cid, date(2022, 1, 12), 2.0, False)])
     got = paper.step(data, "paper_s2", root, [Action(cid, date(2022, 1, 12), 2.0, True)])
     assert got.equity == pytest.approx(expected, abs=0.01)
+
+
+# --- virtual accounts you open yourself
+MIDDLE = date(2022, 1, 12)                                  # not a month-end
+
+
+@pytest.mark.parametrize("strategy", ["S0", "S1", "S2"])
+def test_an_account_opened_today_chooses_today_and_then_follows_the_backtest(root, cfg, strategy, short_warm_up):
+    c = cfg.with_values({"portfolio.regime_days": 30})
+    first = open_dataset(c, MIDDLE, root)
+    e = paper.open_account(first, "mine", strategy, 100_000.0, root, "2022-01-12T20:00")
+    assert e.orders and not e.ledger.positions and e.equity == 100_000          # chosen, but nothing bought before the next open
+    for day in (date(2022, 1, 13), date(2022, 2, 8), LAST):
+        paper.step(open_dataset(c, day, root), "mine", root, [])
+    full = open_dataset(c, LAST, root)
+    m, a, b = full.market, full.market.row[MIDDLE], len(full.market.days) - 1
+    rows = sorted({a, *paper.decision_rows(full, strategy, a, b)})
+    want = engine.run(m, c, paper.decider(full, strategy, rows, root), rows, a, b, 100_000.0, safety=strategy == "S2")
+    saved = json.loads((root / "state/accounts/mine.json").read_text())
+    assert saved["engine"]["equity"] == pytest.approx(want.equity.iloc[-1], abs=0.01) and want.fills[0].day == date(2022, 1, 13)
+    assert [d for d, _ in saved["history"]] == [str(d) for d in m.days[a:]] and saved["opened_at"] == "2022-01-12T20:00"
+    assert paper.report(full, "mine", root)["within_gate_c"]
+
+
+def test_a_running_account_keeps_the_settings_it_started_with(root, cfg, short_warm_up):
+    paper.open_account(open_dataset(cfg, MIDDLE, root), "mine", "S2", 100_000.0, root, "t")
+    path = root / "state/accounts/mine.json"
+    opened = path.read_bytes()
+    paper.step(open_dataset(cfg, LAST, root), "mine", root, [])
+    want = path.read_bytes()
+    path.write_bytes(opened)
+    changed = cfg.with_values({"portfolio.n_hold": 2, "portfolio.decide": "day", "fills.slippage": 0.02, "model.1m.learn": "steps",
+                               "model.features": "candle13"})
+    paper.step(open_dataset(changed, LAST, root), "mine", root, [])
+    assert path.read_bytes() == want
+
+
+def test_an_account_is_never_opened_twice_or_with_a_bad_name(root, cfg, short_warm_up):
+    data = open_dataset(cfg, MIDDLE, root)
+    paper.open_account(data, "mine", "S0", 100_000.0, root, "t")
+    before = files(root / "state")
+    for name, strategy, cash in (("mine", "S2", 5e4), ("paper_s2", "S2", 5e4), ("../x", "S2", 5e4), ("ok", "S9", 5e4), ("ok", "S2", 0)):
+        with pytest.raises(ValueError):
+            paper.open_account(data, name, strategy, cash, root, "t")
+    assert files(root / "state") == before and paper.opened(root) == ["mine"]
+
+
+def test_looking_at_an_account_does_not_move_it(root, cfg, short_warm_up):
+    paper.open_account(open_dataset(cfg, MIDDLE, root), "mine", "S2", 100_000.0, root, "t")
+    before, full = files(root / "state"), open_dataset(cfg, LAST, root)
+    e, doc = paper.advance(full, "mine", root, [])
+    text = paper.describe(e, doc)
+    assert files(root / "state") == before
+    assert e.equity == paper.step(full, "mine", root, []).equity                 # the look and the real step agree
+    for cid, p in e.ledger.positions.items():
+        assert cid in text and f"{p.qty}" in text
+    assert "₹1,00,000" in text and paper.rupees(e.equity) in text
+
+
+def test_rupees_are_written_the_indian_way():
+    assert [paper.rupees(x) for x in (0, 999, 1000, 100000, 12345678, -1234.6)] == ["₹0", "₹999", "₹1,000", "₹1,00,000", "₹1,23,45,678", "−₹1,235"]
 
 
 # --- the real account

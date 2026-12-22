@@ -270,33 +270,67 @@ def learned(p: Project, a) -> int:
     return 0
 
 
+def paper_start(p: Project, a) -> int:
+    """Open a virtual account. It chooses now, from finished days only, and buys at the next market open."""
+    from .paper import advance, describe, open_account
+    from .rankings import StaleData, check_fresh
+    from .signal import write_paper_orders
+    day = p.expected()
+    data = p.data(day)
+    try:
+        check_fresh(data, day)
+    except StaleData as e:
+        print(f"Stale: {e}. Run `quant data update` first. No account was opened.")
+        return 2
+    e = open_account(data, a.name, a.strategy, a.cash, p.root, now().isoformat(timespec="minutes"))
+    path = write_paper_orders(p.root, a.name, a.strategy, e, data, {})
+    print(describe(*advance(data, a.name, p.root, [])))
+    print(f"\nWritten: {path.relative_to(p.root)}. This is pretend money, and nothing was sent to any broker.")
+    return 0
+
+
+def paper_show(p: Project, a) -> int:
+    """The virtual accounts in plain words. Looking never moves them."""
+    from .paper import advance, describe, recorded, started
+    names = started(p.root)
+    if not names:
+        print("There is no virtual account yet. Open one with: quant paper start NAME --strategy S2 --cash 100000")
+        return 1
+    data = with_today(p) if a.today else p.data(now().date())
+    for name in names:
+        print(describe(*(advance(data, name, p.root, p.actions()) if a.today else recorded(data, name, p.root))) + "\n")
+    if a.today:
+        print("This is a look with today's closing prices. It is not recorded: `quant paper step` does that once the day is stored.")
+    return 0
+
+
 def paper_step(p: Project, a) -> int:
-    from .paper import ACCOUNTS, NeedsYou, step
+    from .paper import ACCOUNTS, NeedsYou, opened, step, strategy_of
     from .signal import write_paper_orders
     day = parse_date(a.asof) if a.asof else p.expected()
     data = p.data(day)
     if data.market.days[-1] != day:
         print(f"Stale: prices end on {data.market.days[-1]}, not {day}. No order files were written.")
         return 2
-    for account, strategy in ACCOUNTS.items():
+    for account in [*ACCOUNTS, *opened(p.root)]:
         try:
             e = step(data, account, p.root, p.actions())
         except NeedsYou as why:
             print(f"{account}: {why}")
             return 1
-        path = write_paper_orders(p.root, account, strategy, e, data, {})
+        path = write_paper_orders(p.root, account, strategy_of(p.root, account), e, data, {})
         print(f"{account}: ₹{e.equity:,.2f}, {len(e.ledger.positions)} holdings, {len(e.orders)} orders in {path.relative_to(p.root)}")
     return 0
 
 
 def paper_report(p: Project, a) -> int:
-    from .paper import ACCOUNTS, report
-    started = [account for account in ACCOUNTS if (p.root / f"state/{account}.json").exists()]
-    if not started:
+    from .paper import report, started
+    names = started(p.root)
+    if not names:
         print("There is no paper account yet. Start both with: quant paper step")
         return 1
     data = p.data(parse_date(a.asof) if a.asof else p.expected())
-    for account in started:
+    for account in names:
         print(json.dumps(report(data, account, p.root), indent=2))
     return 0
 
@@ -538,7 +572,11 @@ def parser() -> argparse.ArgumentParser:
     add(groups, "rank", rank, "rank every member", (["--mode"], {"choices": ["final", "preview"], "default": "final"}), asof)
     add(groups, "learned", learned, "what each model has learned from, and up to which day", asof)
     g = groups.add_parser("paper", help="paper accounts").add_subparsers(dest="cmd", required=True)
-    add(g, "step", paper_step, "bring both paper accounts up to date and write their orders", asof)
+    add(g, "start", paper_start, "open a virtual account that chooses its shares now", (["name"], {}),
+        (["--strategy"], {"choices": ["S0", "S1", "S2"], "default": "S2"}), (["--cash"], {"type": float, "default": 100_000.0}))
+    add(g, "show", paper_show, "what the virtual accounts hold, and what they made",
+        (["--today"], {"action": "store_true", "help": "after 6 PM, look ahead with today's closing prices"}))
+    add(g, "step", paper_step, "bring every virtual account up to date and write its orders", asof)
     add(g, "report", paper_report, "compare paper with a backtest", asof)
     add(groups, "desk", desk, "the morning brief: scout, filter, model, bear, risk", asof)
     add(groups, "signal", signal, "the real account's order file")

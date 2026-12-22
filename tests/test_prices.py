@@ -184,10 +184,12 @@ REFUSED = '{"status":"error","errors":[{"errorCode":"UDAPI100011","message":"Inv
 
 
 class Market:
-    """A pretend Upstox: one table of bars for each ISIN. An ISIN it doesn't know is refused, like the real one."""
+    """A pretend Upstox: one table of bars for each ISIN. An ISIN it doesn't know is refused, like the real one.
+
+    Just after midnight in India the real one leaves out yesterday if yesterday is the last day asked for."""
 
     def __init__(self, **bars):
-        self.bars, self.asked = bars, []
+        self.bars, self.asked, self.yesterday = bars, [], None
 
     def __call__(self, url, **_):
         key, end, start = url.split("/")[-5].split("%7C")[-1], url.split("/")[-2], url.split("/")[-1]
@@ -196,6 +198,8 @@ class Market:
             return Reply(REFUSED, 400)
         b = self.bars[key]
         b = b[(b["date"] >= date.fromisoformat(start)) & (b["date"] <= date.fromisoformat(end))]
+        if end == str(self.yesterday):
+            b = b[b["date"] < self.yesterday]
         return Reply(json.dumps(candles(*[tuple(map(str, r[:1])) + tuple(map(float, r[1:])) for r in b.itertuples(index=False)])))
 
 
@@ -292,3 +296,12 @@ def test_nothing_is_asked_when_every_day_is_already_there(tmp_path):
     store.replace("NIFTYBEES", b)
     api = Upstox("t", get=lambda *a, **k: pytest.fail("asked the network"), pause=0)
     assert top_up(api, store, Ids(), [], b["date"].iloc[-1], etf="NSE_EQ|ETF") == []
+
+
+def test_yesterday_is_there_just_after_midnight_and_an_unfinished_day_is_not(tmp_path):
+    b = frame([(100, 101, 99, 100, 1000)] * 20, START)       # the last of them is still going on
+    service, yesterday, store = Market(ETF=b), b["date"].iloc[-2], Store(tmp_path)
+    service.yesterday = yesterday
+    store.replace("NIFTYBEES", b.head(15))
+    assert top_up(Upstox("t", get=service, pause=0), store, Ids(), [], yesterday, etf="NSE_EQ|ETF") == []
+    assert store.bars("NIFTYBEES")["date"].iloc[-1] == yesterday

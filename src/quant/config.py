@@ -37,6 +37,12 @@ class Config:
             node[leaf] = value
         return Config(raw)
 
+    def put_back(self, old: dict) -> "Config":
+        """These settings with every value that `old` names put back. A setting newer than `old` stays as it is now."""
+        def over(now: dict, then: dict) -> dict:
+            return {k: over(v, then[k]) if isinstance(v, dict) and k in then else then.get(k, v) for k, v in now.items()}
+        return Config(over(self._raw, old))
+
     def model_params(self, horizon: str) -> dict:
         return dict(self._raw["model"][horizon])
 

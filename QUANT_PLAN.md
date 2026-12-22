@@ -421,7 +421,7 @@ Without this the program stops on 31 December 2026.
 
 ### Task 6. The daily job on the Mac
 
-- [ ] Run `ops/daily.sh morning` by hand on two days. Before about 7 AM it ends with code 2 (stale), because Upstox has not published yesterday's final prices yet. That is correct.
+- [ ] Run `ops/daily.sh morning` by hand on two days. If yesterday's final prices are missing it ends with code 2 (stale). That is correct. Upstox had them soon after midnight on 23 December 2026.
 - [ ] Run `ops/daily.sh evening` after 6 PM, and check that the preview changes nothing in `state/models/`.
 - [ ] Install `ops/com.quant.daily.plist` as its comment explains. Set the Mac's time zone to India.
 - [ ] Create a file named `STOP` and check that nothing runs. Delete it.
@@ -639,6 +639,7 @@ On 22 December 2026, at the user's request:
 | How often S2 decides is a setting. Every day was tested, and lost badly | Part 5, P007 |
 | Prices are complete up to yesterday: free history plus Upstox's newest days | Task 2, `quant data update` |
 | `quant learned`, and `quant sim build --today` | `src/quant/README.md` |
+| Virtual accounts that start at once and keep their settings: `quant paper start` and `quant paper show`. The user's own, `s2-lakh` and `hold-lakh`, started on 23 December 2026 with ₹1,00,000 each. They are not the Gate C accounts | `paper.py` |
 | Volumes corrected for BSE, Trent and Tech Mahindra, which moved S2's result by about a point a year | `REPORT.md`, *Corrections* |
 | On a Mac that syncs its Desktop with iCloud, the Python environment lives in `venv.nosync` | `README.md` |
 

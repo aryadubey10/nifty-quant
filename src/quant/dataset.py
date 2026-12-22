@@ -21,13 +21,17 @@ WARM_UP = {"1d": 250, "1w": 104, "1m": 24, "1y": 24}       # step dates learned 
 
 class Dataset:
     def __init__(self, market: Market, calendar: Calendar, universe: Universe, cfg: Config):
-        self.market, self.calendar, self.cfg = market, calendar, cfg
+        self.market, self.calendar, self.universe, self.cfg = market, calendar, universe, cfg
         self.month_ends = month_end_rows(market, calendar.is_month_end)
         self.steps = {h: step_rows(h, market, calendar.is_week_end, calendar.is_month_end) for h in HORIZONS}
         self.panel = Panel(market, cfg.model.features)
         self.members = Members(market, universe, self.month_ends, cfg.data.min_closes)
         self._x: dict[int, pd.DataFrame] = {}
         self._y: dict[tuple, pd.Series | None] = {}
+
+    def with_settings(self, cfg: Config) -> "Dataset":
+        """The same days and companies under other settings."""
+        return self if cfg.to_dict() == self.cfg.to_dict() else Dataset(self.market, self.calendar, self.universe, cfg)
 
     def decision_rows(self, start: int, end: int) -> list[int]:
         """The rows from start to end after whose close S2 chooses again."""

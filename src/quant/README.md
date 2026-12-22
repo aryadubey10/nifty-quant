@@ -170,7 +170,7 @@ uv sync
 uv run quant data import-community      # free prices, about a minute
 uv run quant data update                # or: the same plus Upstox's newest days, with UPSTOX_TOKEN in .env
 uv run quant data verify                # missing days and unexplained jumps
-uv run pytest -q                        # 196 tests
+uv run pytest -q                        # 206 tests
 ```
 
 **Look at the strategies**
@@ -183,15 +183,19 @@ uv run pytest -q                        # 196 tests
 | `uv run quant rank --asof 2026-12-18` | Rank every member as of a finished day, on all four horizons, with the reasons. Files go to `rankings/` |
 | `uv run quant desk --asof 2026-12-18` | That day's one-page brief in `desk/`: unusual shares, top ranks, objections, paper orders |
 
-Without `--asof`, `quant rank` says **"Stale"** when yesterday's prices are missing: the program won't rank old prices as if they were today's. `quant data update` fetches them, with an Upstox token in `.env`. Upstox publishes a day's final prices at about 7 the next morning.
+Without `--asof`, `quant rank` says **"Stale"** when yesterday's prices are missing: the program won't rank old prices as if they were today's. `quant data update` fetches them, with an Upstox token in `.env`. Upstox has a day's final prices soon after midnight.
 
-**Practise with paper money**
+**Trade live with pretend money**
 
 | Command | What it does |
 |---|---|
-| `uv run quant paper step` | Moves two pretend accounts forward: S1 with ₹10,000 and S2 with ₹1,20,000 |
+| `uv run quant paper start NAME --strategy S2 --cash 100000` | Opens a virtual account. It chooses now, from finished days only, and buys at the next market open. S0 holds NIFTYBEES, for comparison |
+| `uv run quant paper show --today` | After 6 PM: what every account holds, what each share made or lost, and the orders waiting. Looking changes nothing |
+| `uv run quant paper step` | Records the finished days. It also starts the plan's own two accounts: S1 with ₹10,000 and S2 with ₹1,20,000 |
 | `uv run quant paper report` | Compares them with a backtest over the same days |
 | `uv run quant daily morning` | The whole routine: prices, ranking, paper accounts, brief and order files |
+
+A virtual account keeps the settings it started with. To try other settings, open another one beside it, for example `uv run quant --change portfolio.n_hold=5 paper start five-shares`. The time it was opened is saved in `state/accounts/`, so you can prove that the shares were chosen before the market opened.
 
 **Test an idea, honestly**
 
