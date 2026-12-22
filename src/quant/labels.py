@@ -43,15 +43,10 @@ def label_end(horizon: str, i: int, steps: Sequence[int], n_days: int, daily: bo
 def labels(market: Market, cids: Sequence[str], i: int, end: tuple[int, str]) -> pd.Series:
     """Return from the open after row i to the label end, minus the average across `cids`."""
     row, where = end
-    out = {}
-    for c in cids:
-        j = market.col[c]
-        start = market.O[i + 1, j]
-        if where == "open" and not np.isnan(market.O[row, j]):
-            stop = market.O[row, j]
-        else:
-            seen = np.flatnonzero(~np.isnan(market.C[i + 1:row + 1, j]))   # last close by the end day
-            stop = market.C[i + 1 + seen[-1], j] if len(seen) else np.nan
-        out[c] = stop / start - 1
-    s = pd.Series(out, dtype=float).dropna()
+    cols = [market.col[c] for c in cids]
+    traded = market.closes_so_far[row, cols] > market.closes_so_far[i, cols]
+    stop = np.where(traded, market.last_close[row, cols], np.nan)                    # last close by the end day
+    if where == "open":
+        stop = np.where(np.isnan(market.O[row, cols]), stop, market.O[row, cols])
+    s = pd.Series(stop / market.O[i + 1, cols] - 1, index=list(cids), dtype=float).dropna()
     return s - s.mean()

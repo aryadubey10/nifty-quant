@@ -245,3 +245,21 @@ time,commit,proposal,universe,horizon,config,what,metric,value
 2026-12-22T15:30:43,v0.5.0,P005-scout,NIFTY50,1w,7c6b6b12b9d0,"scout flags, next five days against the other members",down_flags,1083
 2026-12-22T15:30:43,v0.5.0,P005-scout,NIFTY50,1w,7c6b6b12b9d0,"scout flags, next five days against the other members",down_next5d,-0.00130488
 2026-12-22T15:30:43,v0.5.0,P005-scout,NIFTY50,1w,7c6b6b12b9d0,"scout flags, next five days against the other members",down_tstat,-0.675107
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,mean_ic,0.0717581
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,ic_tstat,2.31431
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,ic_count,59
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_cagr,0.161352
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_sharpe,0.780535
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_max_drawdown,0.187331
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_vol,0.131316
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_active_sharpe,-0.0420862
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_active_months,59
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_active_skew,1.21137
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_active_kurtosis,10.4773
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_trades,195
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_win_rate,0.635897
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_charges,9130.9
+2026-12-22T23:38:56,aba6c63,P006,NIFTY50,1m,86cf953ccdf9,month model learns every day,s2_end,250290
+2026-12-22T23:38:58,aba6c63,P006,NIFTY50,1w,35fa0e0c8c2b,week model learns every day,mean_ic,0.0315155
+2026-12-22T23:38:58,aba6c63,P006,NIFTY50,1w,35fa0e0c8c2b,week model learns every day,ic_tstat,2.47685
+2026-12-22T23:38:58,aba6c63,P006,NIFTY50,1w,35fa0e0c8c2b,week model learns every day,ic_count,257

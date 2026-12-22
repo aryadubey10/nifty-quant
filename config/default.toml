@@ -87,11 +87,11 @@ learn = "daily"
 [model.1w]
 half_life_years = 0.0
 lambda_rel = 1.0
-learn = "steps"
+learn = "daily"               # P006
 [model.1m]
 half_life_years = 0.0
 lambda_rel = 0.01
-learn = "steps"
+learn = "daily"               # P006
 [model.1y]
 half_life_years = 0.0
 lambda_rel = 0.1
