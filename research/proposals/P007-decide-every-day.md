@@ -11,4 +11,13 @@ Written on 22 December 2026, before the run.
 
 ## Result
 
-_Filled in after the run._
+Run on 22 December 2026, on 2015 to 2021, with the every-day learning of P006.
+
+| | Deciding at month-ends | Deciding every day |
+|---|---|---|
+| S2, a year | **16.1%** | 7.5% |
+| S2, worst fall | 19% | 22% |
+| S2, trades | 195 | 821 |
+| S2, charges on ₹1,20,000 | ₹9,131 | ₹33,882 |
+
+**Killed.** It had to win by 1 point a year and lost by more than 8. I expected a loss of 1 to 3 points, so trading often is even more costly than I thought. The direction was right: four times the trades, nearly four times the charges. Month-ends stay the plan's choice. `portfolio.decide=day` still works in the simulator and on paper, to watch the cost of impatience.

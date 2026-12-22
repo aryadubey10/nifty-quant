@@ -124,6 +124,13 @@ def test_chart_lines(doc, browser):
     assert len(t["votes"]) == 15 and t["label"] in ("Strong buy", "Buy", "Neutral", "Sell", "Strong sell")
 
 
+def test_the_page_says_what_each_model_has_learned_from(data, doc):
+    days, last = data.market.days, data.market.row[END]
+    month = doc["learned"]["1m"]
+    assert month["newest"] == str(days[last - 21])           # the newest day whose month is over
+    assert month["lessons"] == sum(len(data.x(i)) > 1 for i in range(last - 20)) and doc["learned"].keys() == set(doc["horizons"])
+
+
 def test_the_page_never_scores_a_locked_day(data):
     locked = data.cfg.with_values({"data.holdout_start": "2021-07-01", "data.holdout_end": "2021-07-31"})
     data_cfg, data.cfg = data.cfg, locked

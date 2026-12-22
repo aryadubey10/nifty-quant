@@ -457,7 +457,8 @@
   if (asked.day) cursor = Math.max(doc.days.indexOf(asked.day), settings.start + 1);
   theme(asked.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
   $("theme").onclick = () => { theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); refresh(true); drawLong(); };
-  $("subtitle").textContent = `Real prices for the ${doc.universe.replace("NIFTY", "NIFTY ")}, ${day(doc.first, true)} to ${day(doc.last, true)}, made-up money`;
+  $("subtitle").textContent = `Real prices for the ${doc.universe.replace("NIFTY", "NIFTY ")}, ${day(doc.first, true)} to ${day(doc.last, true)}, made-up money.`
+    + (doc.learned ? ` By then the month model had learned from ${number(doc.learned["1m"].lessons)} trading days, ${pretty(doc.learned["1m"].first, true)} to ${pretty(doc.learned["1m"].newest, true)}. Later days join once their month is over.` : "");
   $("source").textContent = `Prices: ${doc.source}, adjusted for splits and demergers. Scores: model “${doc.model}”, settings ${doc.config_hash}. Days from ${pretty(doc.holdout[0], true)} to ${pretty(doc.holdout[1], true)} are locked for the final exam, so the test can only start after them. Older candles are shown for context only.`;
 
   const ok = (doc.check || []).map((c) => { const r = Q.run(prepared, { ...base, ...c.settings }); return Math.abs(r.stats.end - c.end) < 0.01 && r.fills.length === c.fills; });

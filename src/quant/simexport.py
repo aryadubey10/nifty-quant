@@ -11,7 +11,7 @@ import pandas as pd
 from . import ETF, HORIZONS, __version__, engine
 from .bear import Bear
 from .config import Config
-from .dataset import Dataset
+from .dataset import Dataset, Learner
 from .desk import desk_day
 from .portfolio import s1, s2
 from .research import HoldoutError, backtest_etf, backtest_s2, s2_walk, walk_forward
@@ -61,8 +61,14 @@ def build_data(data: Dataset, first: date, last: date, source: str, bars_before:
         "days": [m.days[i].isoformat() for i in keep], "first": rows[0] - base, "last": rows[-1] - base,
         "bars": {c: [[_n(t[i, m.col[c]]) for i in keep] for t in (m.O, m.H, m.L, m.C)]
                  + [[None if np.isnan(m.V[i, m.col[c]]) else int(m.V[i, m.col[c]]) for i in keep]] for c in cids},
-        "decisions": days,
+        "decisions": days, "learned": {h: _learned(w.learner) for h, w in walks.items()},
     }
+
+
+def _learned(learner: Learner) -> dict:
+    """How many lessons a model had by the window's last day, and from which days."""
+    rows, days = [row for row, _ in learner.log], learner.data.market.days
+    return {"lessons": len(rows), "first": days[rows[0]].isoformat(), "newest": days[rows[-1]].isoformat()}
 
 
 def add_check(doc: dict, data: Dataset) -> None:

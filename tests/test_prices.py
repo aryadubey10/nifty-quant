@@ -10,7 +10,7 @@ from quant.actions import confirm, load_actions
 from quant.community import adjust, import_community, load_events, parse
 from quant.quality import check, clean_opens
 from quant.store import Store, rewritten
-from quant.upstox import Upstox, UpstoxError, parse_candles, stitch, sync
+from quant.upstox import Upstox, UpstoxError, parse_candles, stitch, sync, top_up
 
 
 def frame(rows, start="2024-01-01"):
@@ -171,3 +171,124 @@ def test_sync_downloads_the_full_history_again_after_a_split(tmp_path):
     notes = sync(api, s, Ids(), ["X"], date(2024, 1, 1), date(2024, 2, 5), **args)
     assert "divided by 2" in notes[0] and set(s.bars("X")["close"]) == {50.0}
     assert load_actions(tmp_path / "a.csv")[0].ratio == 2.0
+
+
+def test_a_day_sent_twice_is_kept_once():
+    """The real service sends 31 December 2015 twice for every company."""
+    twice = candles(("2015-12-31", 1, 2, 1, 2, 10), ("2015-12-31", 1, 2, 1, 2, 10), ("2015-12-30", 1, 2, 1, 2, 10))
+    api = Upstox("t", get=lambda *a, **k: Reply(json.dumps(twice)), pause=0)
+    assert api.history("NSE_EQ|X", date(2015, 12, 1), date(2015, 12, 31))["date"].tolist() == [date(2015, 12, 30), date(2015, 12, 31)]
+
+
+REFUSED = '{"status":"error","errors":[{"errorCode":"UDAPI100011","message":"Invalid Instrument key"}]}'
+
+
+class Market:
+    """A pretend Upstox: one table of bars for each ISIN. An ISIN it doesn't know is refused, like the real one."""
+
+    def __init__(self, **bars):
+        self.bars, self.asked = bars, []
+
+    def __call__(self, url, **_):
+        key, end, start = url.split("/")[-5].split("%7C")[-1], url.split("/")[-2], url.split("/")[-1]
+        self.asked.append((key, start, end))
+        if key not in self.bars:
+            return Reply(REFUSED, 400)
+        b = self.bars[key]
+        b = b[(b["date"] >= date.fromisoformat(start)) & (b["date"] <= date.fromisoformat(end))]
+        return Reply(json.dumps(candles(*[tuple(map(str, r[:1])) + tuple(map(float, r[1:])) for r in b.itertuples(index=False)])))
+
+
+class Ids:
+    def __init__(self, **isins):
+        self._isins = isins
+
+    def isins(self, cid):
+        return self._isins[cid]
+
+
+def test_sync_passes_over_isins_upstox_has_forgotten(tmp_path):
+    """After a split Upstox drops the old ISIN and gives the whole past under the new one. A company
+    that no longer exists, such as HDFC Ltd, is refused altogether and must not stop the others."""
+    b = frame([(10, 10, 10, 10, 5)] * 20)
+    api, store = Upstox("t", get=Market(ETF=b, NEW=b), pause=0), Store(tmp_path / "b")
+    notes = sync(api, store, Ids(AAA=["OLD", "NEW"], GONE=["DEAD"]), ["AAA", "GONE"], date(2024, 1, 1), date(2024, 1, 26),
+                 actions_csv=tmp_path / "a.csv", etf="NSE_EQ|ETF")
+    assert len(store.bars("AAA")) == 20 and not store.has("GONE")
+    assert len(notes) == 1 and "GONE" in notes[0]
+
+
+# --- the free history, plus the newest days from Upstox
+START, FREE, ALL = "2024-01-01", 15, 18                     # the free files hold 15 days, Upstox 18
+
+
+@pytest.fixture
+def add(tmp_path):
+    """Store 15 days for NIFTYBEES and AAA, then add what Upstox has of 18. Returns the store, the notes and what was asked."""
+    def run(upstox, free=None, known=frozenset(), cids=("AAA",)):
+        store = Store(tmp_path / "bars")
+        flat = frame([(100, 101, 99, 100, 1000)] * ALL, START)
+        store.replace("NIFTYBEES", flat.head(FREE))
+        store.replace("AAA", (flat if free is None else free).head(FREE))
+        service = Market(ETF=flat, **({} if upstox is None else {"INE1": upstox}))
+        notes = top_up(Upstox("t", get=service, pause=0), store, Ids(AAA=["INE0", "INE1"], BBB=["INE9"]), cids, flat["date"].iloc[-1], known, etf="NSE_EQ|ETF")
+        return store, notes, service.asked
+    return run
+
+
+def test_new_days_are_added_and_stored_days_never_change(add):
+    rows = [(100, 101, 99, 100, 1000)] * FREE + [(100, 103, 100, 102, 1100), (102, 104, 101, 103, 1200), (103, 105, 102, 104, 1300)]
+    upstox = frame(rows, START).astype({"close": float})
+    upstox.loc[3, "close"] = 100.4                          # a tiny disagreement about an old day changes nothing
+    store, notes, asked = add(upstox)
+    got = store.bars("AAA")
+    assert notes == [] and len(got) == ALL and got["close"].tolist()[-3:] == [102, 103, 104]
+    assert got["close"].tolist()[:FREE] == [100.0] * FREE
+    assert store.bars("NIFTYBEES")["date"].iloc[-1] == got["date"].iloc[-1]
+    assert {k for k, _, _ in asked} == {"ETF", "INE1"}      # only the present ISIN is asked for
+
+
+def test_a_false_opening_price_from_upstox_is_cleaned_too(add):
+    rows = [(100, 101, 99, 100, 1000)] * FREE + [(80, 101, 80, 100, 1000)] + [(100, 101, 99, 100, 1000)] * 2
+    store, _, _ = add(frame(rows, START))
+    assert store.bars("AAA")["open"].tolist()[FREE] == 100
+
+
+@pytest.mark.parametrize("new_shares", [2, 1.1])         # a 1:1 bonus, and a 1:10 one, which looks like an ordinary bad day
+def test_a_company_waits_when_the_two_sources_are_on_different_scales(add, new_shares):
+    """Upstox has already corrected the past for a bonus, and the weekly files have not."""
+    price = round(100 / new_shares, 2)
+    store, notes, _ = add(frame([(price, price * 1.01, price * 0.99, price, 1000 * new_shares)] * ALL, START))
+    assert len(store.bars("AAA")) == FREE and len(store.bars("NIFTYBEES")) == ALL
+    assert len(notes) == 1 and "AAA" in notes[0] and "split" in notes[0]
+
+
+def test_a_split_that_nobody_has_corrected_yet_is_not_joined_on(add):
+    """On the day itself both sources may still show the old scale, and the new bar is at half the price."""
+    rows = [(100, 101, 99, 100, 1000)] * FREE + [(50, 50.5, 49.5, 50, 2000)] * 3
+    store, notes, _ = add(frame(rows, START))
+    assert len(store.bars("AAA")) == FREE and "AAA" in notes[0] and "-50%" in notes[0]
+    day = frame(rows, START)["date"].iloc[FREE]
+    store, notes, _ = add(frame(rows, START), known={("AAA", day)})        # you have checked it: a real move
+    assert len(store.bars("AAA")) == ALL and notes == []
+
+
+def test_volume_left_uncorrected_after_a_bonus_is_pointed_out(add):
+    """What happened to TECHM on 30 November 2026: the free file halved old prices and not old volumes."""
+    upstox = frame([(100, 101, 99, 100, 2000)] * 10 + [(100, 101, 99, 100, 1000)] * 8, START)
+    store, (note,), _ = add(upstox)
+    assert len(store.bars("AAA")) == ALL                    # the prices are fine, so the days are added
+    assert "AAA" in note and "2 times" in note and str(upstox["date"].iloc[10]) in note and "corporate_events.csv" in note
+
+
+def test_a_new_isin_or_a_missing_company_stops_nobody_else(add):
+    store, notes, _ = add(None, cids=("AAA", "BBB"))        # INE1 is unknown to Upstox, and BBB was never stored
+    assert len(store.bars("NIFTYBEES")) == ALL and len(store.bars("AAA")) == FREE
+    assert len(notes) == 2 and "universe update" in notes[0] and "BBB" in notes[1]
+
+
+def test_nothing_is_asked_when_every_day_is_already_there(tmp_path):
+    store, b = Store(tmp_path), frame([(1, 1, 1, 1, 1)] * 5)
+    store.replace("NIFTYBEES", b)
+    api = Upstox("t", get=lambda *a, **k: pytest.fail("asked the network"), pause=0)
+    assert top_up(api, store, Ids(), [], b["date"].iloc[-1], etf="NSE_EQ|ETF") == []

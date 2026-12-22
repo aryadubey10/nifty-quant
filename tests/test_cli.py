@@ -1,12 +1,15 @@
 """The commands a person or the daily job types."""
 import json
+import os
 import shutil
 from datetime import date, datetime
 
+import pandas as pd
 import pytest
 
-from conftest import LAST, PROJECT
-from quant import cli
+from conftest import COMPANIES, LAST, PROJECT
+from quant import cli, community, upstox
+from quant.store import Store
 
 
 @pytest.fixture
@@ -22,7 +25,7 @@ def run(root, monkeypatch, short_warm_up):
 
 
 def test_the_morning_job_writes_everything_and_can_run_twice(run, root, monkeypatch):
-    monkeypatch.setattr(cli, "data_import", lambda p, a: 0)
+    monkeypatch.setattr(cli, "data_update", lambda p, a: 0)
     assert run("daily", "morning") == 0
     for name in (f"rankings/{LAST}.csv", f"rankings/{LAST}.json", f"signals/paper_s1/{LAST}.json", f"signals/paper_s2/{LAST}.json",
                  f"desk/{LAST}/brief.md", f"desk/{LAST}/chat.jsonl"):
@@ -33,7 +36,7 @@ def test_the_morning_job_writes_everything_and_can_run_twice(run, root, monkeypa
 
 
 def test_a_failed_download_stops_the_job_with_code_2(run, root, monkeypatch):
-    monkeypatch.setattr(cli, "data_import", lambda p, a: 0)
+    monkeypatch.setattr(cli, "data_update", lambda p, a: 0)
     monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 21, 7, 30))
     assert run("daily", "morning") == 2
     assert not (root / "signals").exists() and not list((root / "rankings").glob("2022*"))
@@ -128,3 +131,105 @@ def test_the_paper_report_can_be_printed(run, capsys):
 def test_kronos_score_without_finished_forecasts(run, capsys):
     assert run("kronos", "score") == 1
     assert "No Kronos forecast" in capsys.readouterr().out
+
+
+# --- prices, morning and evening
+def test_each_price_source_is_used_as_the_settings_say(run, monkeypatch, capsys):
+    asked = []
+    monkeypatch.setattr(community, "import_community", lambda *a, **k: asked.append("free files") or [])
+    monkeypatch.setattr(upstox, "sync", lambda *a, **k: asked.append("all from Upstox") or [])
+    monkeypatch.setattr(upstox, "top_up", lambda api, store, ids, cids, end, known: asked.append(("newest days", end, len(cids))) or ["CO01: waits"])
+    assert run("--change", "data.source=community+upstox", "data", "update") == 0
+    assert asked == ["free files", ("newest days", LAST, 15)] and "CO01: waits" in capsys.readouterr().out
+    for source, want in (("community", "free files"), ("upstox", "all from Upstox")):
+        asked.clear()
+        assert run("--change", f"data.source={source}", "data", "update") == 0 and asked == [want]
+    assert run("--change", "data.source=yahoo", "data", "update") == 1 and "yahoo" in capsys.readouterr().err
+
+
+def test_the_token_is_found_in_the_env_file_and_never_shown(run, root, monkeypatch, capsys):
+    monkeypatch.setenv("UPSTOX_TOKEN", "x")
+    monkeypatch.delenv("UPSTOX_TOKEN")                       # both lines, so that it is gone again afterwards
+    found = []
+    monkeypatch.setattr(cli, "data_update", lambda p, a: found.append(os.environ.get("UPSTOX_TOKEN")) or 0)
+    (root / ".env").write_text('# keys\nOTHER=1\nUPSTOX_TOKEN="secret-token"\n')
+    assert run("data", "update") == 0 and found == ["secret-token"] and "OTHER" not in os.environ
+    monkeypatch.setenv("UPSTOX_TOKEN", "from-the-shell")
+    assert run("data", "update") == 0 and found[-1] == "from-the-shell"
+    assert "secret" not in "".join(capsys.readouterr())
+
+
+@pytest.fixture
+def evening(run, root, monkeypatch):
+    """6:30 PM on the last made-up day. Its bars are at Upstox, and not stored yet."""
+    store, today = Store(root / "data/bars"), {}
+    for path in (root / "data/bars").glob("*.parquet"):
+        bars = store.bars(path.stem)
+        if bars["date"].iloc[-1] == LAST:
+            today[path.stem] = bars.tail(1)
+            store.replace(path.stem, bars.iloc[:-1])
+
+    class Service:
+        def __init__(self, *a, **k): pass
+        def today(self, key):
+            name = key.split("|")[1]
+            return today["NIFTYBEES" if name == "ETF" else COMPANIES[int(name[3:6])]]
+    monkeypatch.setattr(upstox, "Upstox", Service)
+    monkeypatch.setattr(upstox, "etf_key", lambda: "NSE_EQ|ETF")
+    monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 16, 18, 30))
+    return run
+
+
+def bars_on_disk(root):
+    return {p.name: p.read_bytes() for p in (root / "data/bars").iterdir()}
+
+
+def test_the_evening_ranking_is_the_one_the_stored_day_would_give(evening, root, world, monkeypatch, cfg):
+    from quant.dataset import open_dataset
+    from quant.ids import CompanyIds
+    from quant.rankings import rank_preview
+    before = bars_on_disk(root)
+    assert evening("rank", "--mode", "preview") == 0
+    got = pd.read_csv(root / f"rankings/preview/{LAST}.csv")
+    assert bars_on_disk(root) == before and not (root / "state").exists()        # nothing is stored or learned
+    real = Config_of(root)
+    want = rank_preview(open_dataset(real, LAST, world), root / "elsewhere", CompanyIds.load(world / "vendor/pit-universe")).table
+    assert got["symbol"].tolist() == want["symbol"].tolist() and got["score_1m"].tolist() == pytest.approx(want["score_1m"].tolist(), rel=1e-4)
+
+
+def Config_of(root):
+    from quant.config import Config
+    return Config.load(root / "config/default.toml")
+
+
+def test_the_simulator_can_include_today(evening, root):
+    for folder in ("sim", "vendor/lightweight-charts"):
+        shutil.copytree(PROJECT / folder, root / folder)
+    before = bars_on_disk(root)
+    assert evening("sim", "build", "--start", "2022-02-14", "--today") == 0
+    page = (root / "simulator.html").read_text()
+    doc = json.JSONDecoder().raw_decode(page, page.index("const DATA = ") + 13)[0]
+    assert doc["days"][doc["last"]] == str(LAST) and bars_on_disk(root) == before
+
+
+def test_today_is_not_added_on_top_of_a_hole(evening, root, capsys):
+    """Monday's prices after Friday's, with Thursday's missing, would look like a one-day move that never happened."""
+    store = Store(root / "data/bars")
+    for path in (root / "data/bars").glob("*.parquet"):
+        store.replace(path.stem, store.bars(path.stem).iloc[:-1])
+    for command in (("rank", "--mode", "preview"), ("sim", "build", "--today")):
+        assert evening(*command) == 1 and "quant data update" in capsys.readouterr().err
+
+
+def test_a_day_that_is_still_going_on_is_never_used(evening, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 16, 14, 0))
+    assert evening("rank", "--mode", "preview") == 1 and "after 6 PM" in capsys.readouterr().err
+
+
+def test_what_each_model_has_learned_from_can_be_shown(run, data, capsys):
+    assert run("learned") == 0
+    line = {x.split()[0]: x for x in capsys.readouterr().out.splitlines() if x.split()}
+    days = data.market.days
+    assert str(days[-3]) in line["day"] and str(days[-6]) in line["week"] and str(days[-22]) in line["month"]
+    assert all(str(LAST) in line[k] for k in ("day", "week", "month"))
+    assert "every day" in line["month"] and "month-ends" in line["year"]

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -55,13 +56,53 @@ class Project:
         from .actions import load_actions
         return load_actions(self.root / "state/corporate_actions.csv")
 
+    def checked_jumps(self) -> set[tuple[str, date]]:
+        """Splits, demergers and real crashes that are already in config/corporate_events.csv."""
+        from .community import load_events
+        return {(c, e["date"]) for c, rows in load_events(self.root / "config/corporate_events.csv").items() for e in rows}
+
     def expected(self) -> date:
         """The newest day whose session is over, from the exchange calendar."""
         t = now()
         return self.calendar().last_completed(t.date(), t.hour >= SESSION_OVER)
 
 
+def read_token(root: Path) -> None:
+    """Find the Upstox token in .env when a command is typed by hand, as ops/daily.sh does for the daily job."""
+    path = root / ".env"
+    if os.environ.get("UPSTOX_TOKEN") or not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        name, _, value = line.partition("=")
+        if name.strip() == "UPSTOX_TOKEN":
+            os.environ["UPSTOX_TOKEN"] = value.strip().strip("'\"")
+
+
 # --- data -------------------------------------------------------------------------------------
+def data_update(p: Project, a=None) -> int:
+    """The newest prices, from the source named in the settings."""
+    ways = {"community": [data_import], "upstox": [data_sync], "community+upstox": [data_import, data_top_up]}
+    if p.cfg.data.source not in ways:
+        raise ValueError(f'data.source must be one of: {", ".join(ways)}. It is "{p.cfg.data.source}"')
+    for way in ways[p.cfg.data.source]:
+        if code := way(p, argparse.Namespace(end=None, all=False)):
+            return code
+    return 0
+
+
+def data_top_up(p: Project, a) -> int:
+    """Add the finished days that the free files don't have yet."""
+    from .universe import Universe
+    from .upstox import Upstox, top_up
+    u, end = Universe(p.root / f"vendor/pit-universe/{p.cfg.data.universe}.csv"), p.expected()
+    # Last month's members too, because a share that has just left the index must still be sold at a real price.
+    cids = sorted({*u.members(end), *u.members(end.replace(day=1) - timedelta(days=1))})
+    for note in top_up(Upstox(pause=0.25), p.store(), p.ids(), cids, end, p.checked_jumps()):
+        print(f"Note: {note}")
+    print(f"With Upstox's newest days, prices now end on {p.store().bars(ETF)['date'].iloc[-1]}")
+    return 0
+
+
 def data_import(p: Project, a) -> int:
     from .community import import_community
     from .universe import Universe
@@ -86,7 +127,6 @@ def data_sync(p: Project, a) -> int:
 
 
 def data_verify(p: Project, a) -> int:
-    from .community import load_events
     from .quality import check
     from .universe import Universe
     store, u = p.store(), Universe(p.root / f"vendor/pit-universe/{p.cfg.data.universe}.csv", 400)
@@ -96,7 +136,7 @@ def data_verify(p: Project, a) -> int:
             bars = store.bars(c)
             dates[c] = set(bars["date"])
             issues += check(c, bars)
-    known = {(c, e["date"]) for c, rows in load_events(p.root / "config/corporate_events.csv").items() for e in rows}
+    known = p.checked_jumps()
     issues = [q for q in issues if (q.cid, q.day) not in known]
     table = pd.DataFrame([vars(q) for q in issues], columns=["cid", "day", "kind", "value"])
     table.to_csv(p.root / "data/quality.csv", index=False)
@@ -175,29 +215,58 @@ def rank(p: Project, a) -> int:
 
 
 def _preview(p: Project) -> int:
-    from .dataset import Dataset
     from .rankings import rank_preview
-    from .store import Market
-    from .universe import Universe
-    from .upstox import Upstox, etf_key
-    t, cal = now(), p.calendar()
-    if t.hour < SESSION_OVER or not cal.is_trading_day(t.date()):
-        print("The preview runs after 6 PM on a trading day. A half-finished day is never ranked.")
-        return 1
-    u, ids, api, store = Universe(p.root / f"vendor/pit-universe/{p.cfg.data.universe}.csv"), p.ids(), Upstox(), p.store()
-    frames = {}
-    for c in [ETF, *u.everyone()]:
-        if store.has(c):
-            frames[c] = store.bars(c, parse_date(p.cfg.data.start))
-    for c in [ETF, *u.members(t.date())]:
-        bar = api.today(etf_key() if c == ETF else f"NSE_EQ|{ids.isins(c)[-1]}")
-        bar = bar[bar["date"] == t.date()]
-        if len(bar) and c in frames:
-            frames[c] = pd.concat([frames[c][frames[c]["date"] < t.date()], bar], ignore_index=True)
-    data = Dataset(Market(list(frames[ETF]["date"]), frames), cal, u, p.cfg)
-    r = rank_preview(data, p.root, ids)
+    r = rank_preview(with_today(p), p.root, p.ids())
     print(r.table.head(10).to_string(index=False))
     print(f"Preview only. Written: rankings/preview/{r.day}.csv")
+    return 0
+
+
+def with_today(p: Project):
+    """The stored days plus today's finished bars, held in memory only. Nothing is saved."""
+    from .dataset import Dataset
+    from .store import Market
+    from .universe import Universe
+    from .upstox import Upstox, etf_key, follow
+    t, cal, store = now(), p.calendar(), p.store()
+    today, last = t.date(), store.bars(ETF)["date"].iloc[-1]
+    if t.hour < SESSION_OVER or not cal.is_trading_day(today):
+        raise RuntimeError("today's prices can be used only after 6 PM on a trading day. A half-finished day is never ranked")
+    if last == today:
+        return p.data(today)
+    if last != cal.prev_day(today):
+        raise RuntimeError(f"stored prices end on {last}, so a day is missing before today. Run `quant data update` first")
+    u, ids, api, known = Universe(p.root / f"vendor/pit-universe/{p.cfg.data.universe}.csv"), p.ids(), Upstox(pause=0.25), p.checked_jumps()
+    frames = {c: store.bars(c, parse_date(p.cfg.data.start)) for c in [ETF, *u.everyone()] if store.has(c)}
+    for c in [ETF, *u.members(today)]:
+        if c not in frames:
+            continue
+        bar = api.today(etf_key() if c == ETF else f"NSE_EQ|{ids.isins(c)[-1]}")
+        new, why = follow(frames[c], bar[bar["date"] == today], {d for x, d in known if x == c}, shared=False)
+        if why:
+            print(f"Note: {c}: {why}")
+        elif len(new):
+            frames[c] = pd.concat([frames[c], new], ignore_index=True)
+    return Dataset(Market(list(frames[ETF]["date"]), frames), cal, u, p.cfg)
+
+
+def learned(p: Project, a) -> int:
+    """What each model has learned from, up to the newest stored day. Dates and counts, never results."""
+    from .dataset import Learner
+    data = p.data(parse_date(a.asof) if a.asof else now().date())
+    days, last, rows = data.market.days, len(data.market.days) - 1, []
+    for h, name, steps in (("1d", "day", "every day"), ("1w", "week", "week-ends"), ("1m", "month", "month-ends"), ("1y", "year", "month-ends")):
+        k = p.cfg.model_params(h)
+        m = Learner(data, h, k["half_life_years"], k["lambda_rel"])
+        m.learn_upto(last)
+        got = [row for row, _ in m.log]
+        rows.append({"model": name, "learns from": "every day" if m.daily else steps, "lessons": len(got),
+                     "first day": days[got[0]] if got else "none yet", "newest day": days[got[-1]] if got else "none yet",
+                     "its result came in": days[data.known_at(h, got[-1], m.daily)] if got else ""})
+    print(f"Prices end on {days[-1]}. What each model has learned from by then:\n")
+    print(pd.DataFrame(rows).to_string(index=False))
+    print("\nA lesson is one day's choice together with what happened next. The newest days are missing only because\n"
+          "their result does not exist yet: a month-long result needs 21 trading days. S2 trades on the month model.")
     return 0
 
 
@@ -278,9 +347,8 @@ def daily(p: Project, a) -> int:
         print(f"Warning: {e}")
     if a.when == "evening":
         return rank(p, argparse.Namespace(mode="preview", asof=None))
-    fresh = data_sync if p.cfg.data.source == "upstox" else data_import
-    none = argparse.Namespace(mode="final", asof=None, end=None, all=False)
-    steps = [fresh, rank, paper_step, desk] + ([signal] if (p.root / "state/real_ledger.csv").exists() else [])
+    none = argparse.Namespace(mode="final", asof=None)
+    steps = [data_update, rank, paper_step, desk] + ([signal] if (p.root / "state/real_ledger.csv").exists() else [])
     for step in steps:
         code = step(p, none)
         if code:
@@ -427,10 +495,11 @@ def kronos(p: Project, a) -> int:
 # --- the simulator ----------------------------------------------------------------------------
 def sim(p: Project, a) -> int:
     from .simexport import add_check, build_data, build_page, development_curves
-    data = p.data(parse_date(a.end) if a.end else now().date())
+    data = with_today(p) if a.today else p.data(parse_date(a.end) if a.end else now().date())
     last = data.market.days[-1]
     first = parse_date(a.start) if a.start else max(p.cfg.holdout[1] + timedelta(days=1), last - timedelta(days=75))
-    source = {"community": "a volunteer's copy of NSE daily files (GitHub, eod2_data)", "upstox": "Upstox"}[p.cfg.data.source]
+    free = "a volunteer's copy of NSE daily files (GitHub, eod2_data)"
+    source = {"community": free, "upstox": "Upstox", "community+upstox": f"{free}, and Upstox for the newest days"}[p.cfg.data.source]
     doc = build_data(data, first, last, source)
     add_check(doc, data)
     dev = p.data(p.cfg.dev_end)
@@ -458,6 +527,7 @@ def parser() -> argparse.ArgumentParser:
 
     asof = (["--asof"], {"help": "use this day instead of the newest, YYYY-MM-DD"})
     g = groups.add_parser("data", help="prices").add_subparsers(dest="cmd", required=True)
+    add(g, "update", data_update, "get the newest prices, from the source named in the settings")
     add(g, "import-community", data_import, "download the free weekly prices from GitHub")
     add(g, "sync", data_sync, "download from Upstox", (["--end"], {}), (["--all"], {"action": "store_true"}))
     add(g, "verify", data_verify, "look for odd bars and missing days")
@@ -466,6 +536,7 @@ def parser() -> argparse.ArgumentParser:
     add(g, "update", universe_update, "fetch newer membership lists", (["--accept"], {"action": "store_true"}),
         (["--ref"], {"default": "main"}), (["--folder"], {"default": "broad/snapshots/"}))
     add(groups, "rank", rank, "rank every member", (["--mode"], {"choices": ["final", "preview"], "default": "final"}), asof)
+    add(groups, "learned", learned, "what each model has learned from, and up to which day", asof)
     g = groups.add_parser("paper", help="paper accounts").add_subparsers(dest="cmd", required=True)
     add(g, "step", paper_step, "bring both paper accounts up to date and write their orders", asof)
     add(g, "report", paper_report, "compare paper with a backtest", asof)
@@ -492,7 +563,8 @@ def parser() -> argparse.ArgumentParser:
     add(groups, "kronos", kronos, "the Kronos challenger", (["what"], {"choices": ["forecast", "score"]}),
         (["--size"], {"choices": ["mini", "small", "base"], "default": "small"}))
     g = groups.add_parser("sim", help="the simulator").add_subparsers(dest="cmd", required=True)
-    add(g, "build", sim, "build simulator.html", (["--start"], {}), (["--end"], {}), (["--out"], {"default": "simulator.html"}))
+    add(g, "build", sim, "build simulator.html", (["--start"], {}), (["--end"], {}), (["--out"], {"default": "simulator.html"}),
+        (["--today"], {"action": "store_true", "help": "after 6 PM, include today's finished prices without saving them"}))
     return top
 
 
@@ -510,6 +582,7 @@ def read_changes(pairs: list[str]) -> dict[str, object]:
 
 def main(argv: list[str] | None = None) -> int:
     a = parser().parse_args(argv)
+    read_token(Path(a.root))
     try:
         p = Project(Path(a.root), read_changes([*a.changes, *getattr(a, "set", [])]))
         return a.run(p, a)

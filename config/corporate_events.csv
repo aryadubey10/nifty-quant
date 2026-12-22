@@ -16,6 +16,8 @@ BPCL,2016-07-13,split_or_bonus,2,1,"raw price / adjusted price, two public files
 BPCL,2017-07-13,split_or_bonus,1.5,1,"raw price / adjusted price, two public files"
 BPCL,2024-06-21,split_or_bonus,2,1,from memory; the size of the jump in traded volume agrees
 BRITANNIA,2018-11-29,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
+BSE,2022-03-21,split_or_bonus,3,1,"2:1 bonus, record date 22 March 2022 in the company's notice to NSE; Upstox's volumes change by exactly 3 on this day"
+BSE,2025-05-23,split_or_bonus,3,1,"2:1 bonus, record date 23 May 2025 in the company's notice to NSE; Upstox's volumes change by exactly 3 on this day"
 DRREDDY,2024-10-28,split_or_bonus,5,1,from memory; the size of the jump in traded volume agrees
 EICHERMOT,2020-08-24,split_or_bonus,10.0,1,"raw price / adjusted price, two public files"
 GAIL,2017-03-09,split_or_bonus,1.3333,1,"raw price / adjusted price, two public files"
@@ -66,8 +68,10 @@ SHRIRAMFIN,2025-01-10,split_or_bonus,5,1,from memory; the size of the jump in tr
 TATASTEEL,2022-07-28,split_or_bonus,10,1,from memory; the size of the jump in traded volume agrees
 TCS,2018-05-31,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"
 TECHM,2015-03-19,split_or_bonus,4.0,1,"raw price / adjusted price, two public files"
+TECHM,2026-11-30,split_or_bonus,2,1,"1:1 bonus, record date 30 November 2026, press reports of the company's filing; Upstox's volumes change by exactly 2 on this day"
 TMPV,2025-10-14,demerger,1,0.60537,first open / last close
 TRENT,2016-09-01,split_or_bonus,10,1,from memory; the size of the jump in traded volume agrees
+TRENT,2026-06-04,split_or_bonus,1.5,1,"1:2 bonus, record date 4 June 2026, press reports of the company's filing; Upstox's volumes change by exactly 1.5 on this day"
 UPL,2019-07-02,split_or_bonus,1.5,1,"raw price / adjusted price, two public files"
 VEDL,2026-04-30,demerger,1,0.37422,first open / last close
 WIPRO,2017-06-13,split_or_bonus,2.0,1,"raw price / adjusted price, two public files"

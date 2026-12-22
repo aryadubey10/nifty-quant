@@ -2,7 +2,8 @@
 # written into rankings, order files and trials.csv.
 
 [data]
-source = "community"              # "community" (GitHub, weekly) or "upstox" (needs UPSTOX_TOKEN)
+source = "community+upstox"       # free history, plus the newest days from Upstox (needs UPSTOX_TOKEN).
+                                  # Or "community" (free, weekly), or "upstox" (everything from Upstox)
 universe = "NIFTY50"              # stage 1; "NIFTY500" is stage 2
 start = "2014-01-01"
 dev_end = "2021-12-31"            # research may use data up to here

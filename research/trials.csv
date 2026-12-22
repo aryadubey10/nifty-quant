@@ -263,3 +263,18 @@ time,commit,proposal,universe,horizon,config,what,metric,value
 2026-12-22T23:38:58,aba6c63,P006,NIFTY50,1w,35fa0e0c8c2b,week model learns every day,mean_ic,0.0315155
 2026-12-22T23:38:58,aba6c63,P006,NIFTY50,1w,35fa0e0c8c2b,week model learns every day,ic_tstat,2.47685
 2026-12-22T23:38:58,aba6c63,P006,NIFTY50,1w,35fa0e0c8c2b,week model learns every day,ic_count,257
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,mean_ic,0.0717581
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,ic_tstat,2.31431
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,ic_count,59
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_cagr,0.0750864
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_sharpe,0.182038
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_max_drawdown,0.217664
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_vol,0.13322
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_active_sharpe,-0.696708
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_active_months,59
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_active_skew,0.534477
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_active_kurtosis,7.02881
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_trades,821
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_win_rate,0.565164
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_charges,33882.3
+2026-12-22T23:44:40,a30732e,P007,NIFTY50,1m,7e4e3e3cf6e6,S2 decides every day,s2_end,171280

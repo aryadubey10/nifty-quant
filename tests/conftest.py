@@ -70,6 +70,7 @@ def world(tmp_path_factory) -> Path:
     (root / "config").mkdir()
     (root / "config/holidays.csv").write_text("date,name\n" + "".join(f"{d},holiday\n" for d in sorted(HOLIDAYS)))
     (root / "config/special_sessions.csv").write_text("date,name\n")
+    (root / "config/corporate_events.csv").write_text("cid,date,kind,volume_factor,price_factor,basis\n")
     folder = root / "vendor/pit-universe"
     folder.mkdir(parents=True)
     months = pd.date_range("2018-12-01", "2022-03-01", freq="MS")

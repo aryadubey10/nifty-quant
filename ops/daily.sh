@@ -5,6 +5,7 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 if [ -e STOP ]; then echo "The STOP file exists, so nothing was run."; exit 3; fi
 if [ -f .env ]; then set -a; . ./.env; set +a; fi
+export PYTHONPATH="$PWD/src"     # works even if iCloud hides the package's link file (see README.md)
 wait_seconds="${RETRY_SECONDS:-1800}"
 for attempt in 1 2 3; do
   uv run quant daily "${1:?morning or evening}"

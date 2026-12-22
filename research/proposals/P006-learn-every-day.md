@@ -11,4 +11,22 @@ Written on 22 December 2026, before the run.
 
 ## Result
 
-_Filled in after the run._
+Run on 22 December 2026, on 2015 to 2021.
+
+| | Month-ends only | Every day |
+|---|---|---|
+| Month rank IC, the same 59 month-ends | 0.046 (t = 1.8) | **0.072** (t = 2.3) |
+| S2, a year | 12.5% | **16.1%** |
+| S2, worst fall | 20% | 19% |
+| S2, Sharpe | 0.53 | 0.78 |
+| S2, trades | 252 | 195 |
+| Week rank IC, 257 week-ends | 0.033 (t = 2.7) | 0.032 (t = 2.5) |
+
+**Passed. The month and week models now learn every day.** Both cleared the "does no harm" test above.
+
+**The prediction was wrong.** I expected hardly any change, and the month model got clearly better. So I checked for the two usual reasons:
+
+- **A leak?** No. On real prices, scrambling everything after a day changed that day's scores in 0 of 30 checks, and scrambling the day itself changed them in 30 of 30.
+- **Luck?** The ranking was better in all five years, and the paired difference has t = 2.2, so that part is probably real. **The extra profit may well be luck.** S2 did better in only 29 of 59 months (t = 1.2), the five best months hold all of the gain, and the likely range of the yearly gain runs from −1% to +7%.
+
+S2 now ties with holding NIFTYBEES (16.2% a year, worst fall 35%). It has not beaten it. The year model still learns from month-ends, because the plan allows it one setting only.
