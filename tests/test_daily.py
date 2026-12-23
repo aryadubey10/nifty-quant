@@ -203,6 +203,32 @@ def test_looking_at_an_account_does_not_move_it(root, cfg, short_warm_up):
     assert "₹1,00,000" in text and paper.rupees(e.equity) in text
 
 
+def test_while_the_market_is_open_orders_fill_but_nothing_is_chosen(root, cfg, short_warm_up, monkeypatch):
+    """31 January is a day on which S2 chooses. Until it is over, its prices may only fill orders and value shares."""
+    paper.open_account(open_dataset(cfg, date(2022, 1, 28), root), "mine", "S2", 100_000.0, root, "t")
+    before, day = files(root / "state"), open_dataset(cfg, date(2022, 1, 31), root)
+    scored, real = [], paper.model_scores
+    monkeypatch.setattr(paper, "model_scores", lambda data, rows, *a: scored.extend(rows) or real(data, rows, *a))
+    live, doc = paper.advance(day, "mine", root, [], live=True)
+    assert scored == [] and files(root / "state") == before                       # the model never saw the unfinished day
+    over, _ = paper.advance(day, "mine", root, [])
+    assert scored == [len(day.market.days) - 1]
+    assert live.equity == over.equity and live.ledger.holdings() == over.ledger.holdings() != {}
+    assert {o.cid for o in live.orders} <= {c for _, c in live.skipped}           # only this morning's missed buys still wait
+    text = paper.describe(live, doc, "at 13:20 on 2022-01-31, with the market open")
+    assert "at 13:20" in text and "after the close on 2022-01-31" not in text
+
+
+def test_a_buy_that_opened_too_high_is_named(root, cfg, short_warm_up):
+    paper.open_account(open_dataset(cfg, MIDDLE, root), "mine", "S0", 100_000.0, root, "t")
+    store = Store(root / "data/bars")
+    b = store.bars("NIFTYBEES")
+    b.loc[b["date"] == date(2022, 1, 13), ["open", "high"]] *= 1.03
+    store.replace("NIFTYBEES", b)
+    e, doc = paper.advance(open_dataset(cfg, date(2022, 1, 13), root), "mine", root, [], live=True)
+    assert not e.ledger.positions and "Not bought" in paper.describe(e, doc) and "NIFTYBEES" in paper.describe(e, doc)
+
+
 def test_rupees_are_written_the_indian_way():
     assert [paper.rupees(x) for x in (0, 999, 1000, 100000, 12345678, -1234.6)] == ["₹0", "₹999", "₹1,000", "₹1,00,000", "₹1,23,45,678", "−₹1,235"]
 

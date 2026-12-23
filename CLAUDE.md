@@ -27,7 +27,7 @@ uv run pytest -q                          all tests, about a minute
 uv run quant data import-community        free prices, refreshed weekly
 uv run quant data update                  the same, plus Upstox's newest days (UPSTOX_TOKEN in .env)
 uv run quant learned                      which days each model has learned from
-uv run quant paper show --today           the virtual accounts, after 6 PM
+uv run quant paper show --today           the virtual accounts, after 6 PM (--live while the market is open)
 uv run quant research compare             S0, S1 and S2 on development data
 uv run quant sim build                    simulator.html
 ```

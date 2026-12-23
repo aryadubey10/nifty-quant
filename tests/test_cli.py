@@ -170,10 +170,13 @@ def evening(run, root, monkeypatch):
             store.replace(path.stem, bars.iloc[:-1])
 
     class Service:
+        asked = []
         def __init__(self, *a, **k): pass
         def today(self, key):
             name = key.split("|")[1]
-            return today["NIFTYBEES" if name == "ETF" else COMPANIES[int(name[3:6])]]
+            name = "NIFTYBEES" if name == "ETF" else COMPANIES[int(name[3:6])]
+            self.asked.append(name)
+            return today[name]
     monkeypatch.setattr(upstox, "Upstox", Service)
     monkeypatch.setattr(upstox, "etf_key", lambda: "NSE_EQ|ETF")
     monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 16, 18, 30))
@@ -264,3 +267,32 @@ def test_a_virtual_account_is_not_opened_on_old_prices(run, root, monkeypatch, c
     monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 21, 8, 0))
     assert run("paper", "start", "lakh") == 2 and "quant data update" in capsys.readouterr().out
     assert not (root / "state").exists() and run("paper", "show") == 1
+
+
+def test_watching_an_account_while_the_market_is_open(evening, root, monkeypatch, capsys):
+    clock = lambda h, m: monkeypatch.setattr(cli, "now", lambda: datetime(2022, 3, 16, h, m))
+    clock(8, 0)
+    assert evening("paper", "start", "lakh") == 0
+    wanted = {o["symbol"] for o in json.loads((root / "signals/lakh/2022-03-15.json").read_text())["orders"]}
+    before, disk = (root / "state/accounts/lakh.json").read_bytes(), bars_on_disk(root)
+    capsys.readouterr()
+    assert evening("paper", "show", "--live") == 1 and "9:15" in capsys.readouterr().err         # not open yet
+
+    clock(13, 20)
+    upstox.Upstox.asked.clear()
+    assert evening("paper", "show", "--live") == 0
+    said = capsys.readouterr().out
+    assert "at 13:20" in said and "market open" in said and "not recorded" in said
+    assert set(upstox.Upstox.asked) == wanted | {"NIFTYBEES"}                                    # only the shares it needs
+    assert (root / "state/accounts/lakh.json").read_bytes() == before and bars_on_disk(root) == disk
+    assert evening("rank", "--mode", "preview") == 1                                             # ranking still waits for the close
+
+    naps = []
+    def nap(seconds):
+        naps.append(seconds)
+        clock(15, 31 if len(naps) > 1 else 29)
+    monkeypatch.setattr(cli.time, "sleep", nap)
+    capsys.readouterr()
+    assert evening("paper", "show", "--live", "--every", "60") == 0
+    said = capsys.readouterr().out
+    assert naps == [60, 60] and said.count("Worth") == 3 and "at 15:31" in said and "closed" in said      # it stops by itself

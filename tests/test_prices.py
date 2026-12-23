@@ -305,3 +305,13 @@ def test_yesterday_is_there_just_after_midnight_and_an_unfinished_day_is_not(tmp
     store.replace("NIFTYBEES", b.head(15))
     assert top_up(Upstox("t", get=service, pause=0), store, Ids(), [], yesterday, etf="NSE_EQ|ETF") == []
     assert store.bars("NIFTYBEES")["date"].iloc[-1] == yesterday
+
+
+def test_no_internet_is_said_plainly_and_without_the_token():
+    import requests
+
+    def dead(*a, **k):
+        raise requests.ConnectionError("Bearer secret-token")
+    with pytest.raises(UpstoxError, match="internet") as e:
+        Upstox("secret-token", get=dead, pause=0).today("X")
+    assert "secret-token" not in str(e.value) and e.value.__cause__ is None

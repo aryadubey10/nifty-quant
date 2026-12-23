@@ -94,14 +94,17 @@ def open_account(data: Dataset, name: str, strategy: str, cash: float, root: Pat
     return e
 
 
-def advance(data: Dataset, account: str, root: Path, actions: list[Action]) -> tuple[Engine, dict]:
-    """The account brought up to the newest day, and what its file should then say. Nothing is saved."""
+def advance(data: Dataset, account: str, root: Path, actions: list[Action], live: bool = False) -> tuple[Engine, dict]:
+    """The account brought up to the newest day, and what its file should then say. Nothing is saved.
+
+    `live` means that the newest day is still going on. Its prices then fill the morning's orders and
+    value the shares, but nothing is chosen from them: that waits for the close."""
     m, end, path = data.market, len(data.market.days) - 1, file_of(root, account)
     saved = json.loads(path.read_text()) if path.exists() else None
     data, strategy, cash = _rules(data, account, saved)
     first = m.row[date.fromisoformat(saved["last_day"])] if saved else end
     # The plan's S2 account does nothing until its first decision day.
-    rows = decision_rows(data, strategy, first, end)
+    rows = decision_rows(data, strategy, first, end - 1 if live else end)
     e = Engine(m, data.cfg, decider(data, strategy, rows, root), cash, safety=strategy == "S2")
     if saved is None:
         if rows and rows[-1] == end:
@@ -147,13 +150,18 @@ def _gain(x: float) -> str:
     return ("+" if x >= 0 else "") + rupees(x)
 
 
-def describe(e: Engine, doc: dict) -> str:
-    """One account in plain words: its value, what it holds, and what it will do at the next open."""
+def _share(x: float) -> str:
+    return f"{x:+.2%}".replace("-", "−")
+
+
+def describe(e: Engine, doc: dict, live: str | None = None) -> str:
+    """One account in plain words: its value, what it holds, and what it will do at the next open.
+    `live` says when the prices are from, if the day is not over yet."""
     m, days, strategy = e.m, doc["history"], doc.get("strategy") or ACCOUNTS[doc["account"]]
     i, cash = m.row[date.fromisoformat(doc["last_day"])], days[0][1]
     before = days[-2][1] if len(days) > 1 else days[-1][1]
     out = [f"{doc['account']}: {STRATEGIES[strategy]}. Started after the close on {doc['started']} with {rupees(cash)}",
-           f"  Worth {rupees(e.equity)} after the close on {doc['last_day']}: {_gain(e.equity - cash)} ({e.equity / cash - 1:+.2%}) in all, {_gain(e.equity - before)} on the day"]
+           f"  Worth {rupees(e.equity)} {live or 'after the close on ' + doc['last_day']}: {_gain(e.equity - cash)} ({_share(e.equity / cash - 1)}) in all, {_gain(e.equity - before)} on the day"]
     if e.ledger.positions:
         out.append(f"  {'holds':12s}{'shares':>7s}{'bought at':>12s}{'now':>12s}{'profit or loss':>16s}")
         close = {c: float(m.last_close[i, m.col[c]]) for c in e.ledger.positions}
@@ -162,7 +170,12 @@ def describe(e: Engine, doc: dict) -> str:
             p = e.ledger.positions[c]
             out.append(f"  {c:12s}{p.qty:7d}{p.avg_price:12,.2f}{close[c]:12,.2f}{_gain(gain[c]):>16s}")
         out.append(f"  Cash {rupees(e.ledger.cash)}. {len(e.ledger.trades)} trades finished, together {_gain(sum(t.pnl for t in e.ledger.trades))}")
-    if e.orders:
+    missed = [c for d, c in e.skipped if d.isoformat() == doc["last_day"]]
+    if missed:
+        waiting = {o.cid for o in e.orders}
+        out.append(f"  Not bought: {', '.join(missed)}. The opening price was above the limit, or there was no normal trading. "
+                   + ("It tries again at the next open" if waiting & set(missed) else "That was the last try"))
+    if e.orders and not live:
         out.append("  At the next market open it will:")
         for o in e.orders:
             top = f", but not above {e.limit(o):,.1f}" if o.side == "BUY" and e.cfg.fills.use_limits else ""

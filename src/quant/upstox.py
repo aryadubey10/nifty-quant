@@ -56,7 +56,10 @@ class Upstox:
         if not self._token:
             raise UpstoxError("UPSTOX_TOKEN is not set")
         time.sleep(self._pause)
-        r = self._get(url, headers={"Authorization": f"Bearer {self._token}", "Accept": "application/json"}, timeout=30)
+        try:
+            r = self._get(url, headers={"Authorization": f"Bearer {self._token}", "Accept": "application/json"}, timeout=30)
+        except requests.RequestException:
+            raise UpstoxError("no answer from Upstox. Check the internet connection") from None
         try:
             return r.json()
         except ValueError as e:

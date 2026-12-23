@@ -8,6 +8,8 @@ import argparse
 import json
 import os
 import sys
+import time
+from collections.abc import Collection
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -19,6 +21,7 @@ from .config import Config, parse_date
 
 IST = ZoneInfo("Asia/Kolkata")
 SESSION_OVER = 18          # 6 PM, after the closing auction and the data vendors' updates
+OPENS, CLOSES = (9, 15), (15, 30)
 
 
 def now() -> datetime:
@@ -222,15 +225,20 @@ def _preview(p: Project) -> int:
     return 0
 
 
-def with_today(p: Project):
-    """The stored days plus today's finished bars, held in memory only. Nothing is saved."""
+def with_today(p: Project, only: Collection[str] | None = None):
+    """The stored days plus today's bars, held in memory only. Nothing is saved.
+
+    Today must be over. The one exception is `only`, a live look at an account: those shares alone get
+    today's prices so far, to fill its orders and value it. They are never ranked, learned or chosen from."""
     from .dataset import Dataset
     from .store import Market
     from .universe import Universe
     from .upstox import Upstox, etf_key, follow
     t, cal, store = now(), p.calendar(), p.store()
     today, last = t.date(), store.bars(ETF)["date"].iloc[-1]
-    if t.hour < SESSION_OVER or not cal.is_trading_day(today):
+    if only is not None and ((t.hour, t.minute) < OPENS or not cal.is_trading_day(today)):
+        raise RuntimeError("there are no live prices now. The market opens at 9:15 AM on trading days")
+    if only is None and (t.hour < SESSION_OVER or not cal.is_trading_day(today)):
         raise RuntimeError("today's prices can be used only after 6 PM on a trading day. A half-finished day is never ranked")
     if last == today:
         return p.data(today)
@@ -238,7 +246,7 @@ def with_today(p: Project):
         raise RuntimeError(f"stored prices end on {last}, so a day is missing before today. Run `quant data update` first")
     u, ids, api, known = Universe(p.root / f"vendor/pit-universe/{p.cfg.data.universe}.csv"), p.ids(), Upstox(pause=0.25), p.checked_jumps()
     frames = {c: store.bars(c, parse_date(p.cfg.data.start)) for c in [ETF, *u.everyone()] if store.has(c)}
-    for c in [ETF, *u.members(today)]:
+    for c in dict.fromkeys([ETF, *(u.members(today) if only is None else sorted(only))]):
         if c not in frames:
             continue
         bar = api.today(etf_key() if c == ETF else f"NSE_EQ|{ids.isins(c)[-1]}")
@@ -296,12 +304,48 @@ def paper_show(p: Project, a) -> int:
     if not names:
         print("There is no virtual account yet. Open one with: quant paper start NAME --strategy S2 --cash 100000")
         return 1
+    if a.live:
+        return _watch(p, names, a.every)
     data = with_today(p) if a.today else p.data(now().date())
     for name in names:
         print(describe(*(advance(data, name, p.root, p.actions()) if a.today else recorded(data, name, p.root))) + "\n")
     if a.today:
         print("This is a look with today's closing prices. It is not recorded: `quant paper step` does that once the day is stored.")
     return 0
+
+
+def _watch(p: Project, names: list[str], every: int | None) -> int:
+    """The accounts at the latest prices while the market is open. With `every`, again and again until it closes."""
+    from .paper import advance, describe
+    from .upstox import UpstoxError
+    actions, finished = p.actions(), p.data(now().date())
+    needed = set()                                      # what each account holds or is about to buy after the finished days
+    for name in names:
+        e, _ = advance(finished, name, p.root, actions)
+        needed |= {*e.ledger.positions, *(o.cid for o in e.orders)}
+    try:
+        while True:
+            t = now()
+            is_open = (t.hour, t.minute) < CLOSES
+            if every and sys.stdout.isatty():
+                print("\033[2J\033[H", end="")          # start again at the top of the screen
+            try:
+                data = with_today(p, needed)
+                when = f"at {t:%H:%M} on {t.date()}, with the market {'open' if is_open else 'closed'}"
+                for name in names:
+                    print(describe(*advance(data, name, p.root, actions, live=True), when) + "\n")
+                print("A live look with pretend money. It is not recorded, and no share is chosen before the day is over.")
+            except UpstoxError as why:
+                if not every:
+                    raise
+                print(f"{t:%H:%M}: {why}. Trying again")
+            if not every or not is_open:
+                return 0
+            print(f"Next look in {every} seconds. Press Ctrl+C to stop.", flush=True)
+            time.sleep(every)
+    except KeyboardInterrupt:
+        print("\nStopped looking. The accounts are unchanged.")
+        return 0
 
 
 def paper_step(p: Project, a) -> int:
@@ -575,7 +619,9 @@ def parser() -> argparse.ArgumentParser:
     add(g, "start", paper_start, "open a virtual account that chooses its shares now", (["name"], {}),
         (["--strategy"], {"choices": ["S0", "S1", "S2"], "default": "S2"}), (["--cash"], {"type": float, "default": 100_000.0}))
     add(g, "show", paper_show, "what the virtual accounts hold, and what they made",
-        (["--today"], {"action": "store_true", "help": "after 6 PM, look ahead with today's closing prices"}))
+        (["--today"], {"action": "store_true", "help": "after 6 PM, look ahead with today's closing prices"}),
+        (["--live"], {"action": "store_true", "help": "while the market is open, use the latest prices"}),
+        (["--every"], {"type": int, "metavar": "SECONDS", "help": "with --live: look again and again until the market closes"}))
     add(g, "step", paper_step, "bring every virtual account up to date and write its orders", asof)
     add(g, "report", paper_report, "compare paper with a backtest", asof)
     add(groups, "desk", desk, "the morning brief: scout, filter, model, bear, risk", asof)
