@@ -296,3 +296,11 @@ def test_watching_an_account_while_the_market_is_open(evening, root, monkeypatch
     assert evening("paper", "show", "--live", "--every", "60") == 0
     said = capsys.readouterr().out
     assert naps == [60, 60] and said.count("Worth") == 3 and "at 15:31" in said and "closed" in said      # it stops by itself
+
+
+def test_only_your_own_accounts_can_be_recorded(run, root, capsys):
+    """The plan's two accounts start when you decide to start them, not because you watched your own."""
+    assert run("paper", "step", "--mine") == 1 and "quant paper start" in capsys.readouterr().out
+    assert run("paper", "start", "lakh", "--strategy", "S0") == 0
+    assert run("paper", "step", "--mine") == 0 and "lakh" in capsys.readouterr().out
+    assert not (root / "state/paper_s1.json").exists() and not (root / "state/paper_s2.json").exists()

@@ -351,12 +351,16 @@ def _watch(p: Project, names: list[str], every: int | None) -> int:
 def paper_step(p: Project, a) -> int:
     from .paper import ACCOUNTS, NeedsYou, opened, step, strategy_of
     from .signal import write_paper_orders
+    names = opened(p.root) if getattr(a, "mine", False) else [*ACCOUNTS, *opened(p.root)]
+    if not names:
+        print("You have not opened an account yet. Open one with: quant paper start NAME --strategy S2 --cash 100000")
+        return 1
     day = parse_date(a.asof) if a.asof else p.expected()
     data = p.data(day)
     if data.market.days[-1] != day:
         print(f"Stale: prices end on {data.market.days[-1]}, not {day}. No order files were written.")
         return 2
-    for account in [*ACCOUNTS, *opened(p.root)]:
+    for account in names:
         try:
             e = step(data, account, p.root, p.actions())
         except NeedsYou as why:
@@ -622,7 +626,8 @@ def parser() -> argparse.ArgumentParser:
         (["--today"], {"action": "store_true", "help": "after 6 PM, look ahead with today's closing prices"}),
         (["--live"], {"action": "store_true", "help": "while the market is open, use the latest prices"}),
         (["--every"], {"type": int, "metavar": "SECONDS", "help": "with --live: look again and again until the market closes"}))
-    add(g, "step", paper_step, "bring every virtual account up to date and write its orders", asof)
+    add(g, "step", paper_step, "bring every virtual account up to date and write its orders", asof,
+        (["--mine"], {"action": "store_true", "help": "only the accounts you opened yourself, not the plan's two"}))
     add(g, "report", paper_report, "compare paper with a backtest", asof)
     add(groups, "desk", desk, "the morning brief: scout, filter, model, bear, risk", asof)
     add(groups, "signal", signal, "the real account's order file")

@@ -170,7 +170,7 @@ uv sync
 uv run quant data import-community      # free prices, about a minute
 uv run quant data update                # or: the same plus Upstox's newest days, with UPSTOX_TOKEN in .env
 uv run quant data verify                # missing days and unexplained jumps
-uv run pytest -q                        # 210 tests
+uv run pytest -q                        # 211 tests
 ```
 
 **Look at the strategies**
@@ -190,9 +190,9 @@ Without `--asof`, `quant rank` says **"Stale"** when yesterday's prices are miss
 | Command | What it does |
 |---|---|
 | `uv run quant paper start NAME --strategy S2 --cash 100000` | Opens a virtual account. It chooses now, from finished days only, and buys at the next market open. S0 holds NIFTYBEES, for comparison |
-| `uv run quant paper show --live --every 60` | While the market is open: the same accounts at the latest prices, again every minute until it closes. Or double-click `ops/live.command` |
+| `uv run quant paper show --live --every 60` | While the market is open: the same accounts at the latest prices, again every minute until it closes. Or double-click `ops/live.command`, which first fetches and records the finished days |
 | `uv run quant paper show --today` | After 6 PM: what every account holds, what each share made or lost, and the orders waiting. Looking changes nothing |
-| `uv run quant paper step` | Records the finished days. It also starts the plan's own two accounts: S1 with ₹10,000 and S2 with ₹1,20,000 |
+| `uv run quant paper step` | Records the finished days. `--mine` does only the accounts you opened. Without it, it also starts the plan's own two accounts: S1 with ₹10,000 and S2 with ₹1,20,000 |
 | `uv run quant paper report` | Compares them with a backtest over the same days |
 | `uv run quant daily morning` | The whole routine: prices, ranking, paper accounts, brief and order files |
 
