@@ -95,3 +95,7 @@ So the history stays with the free files, and Upstox adds only the newest days (
 - Whether any of this holds in 2022 to 2026. That is what the locked years are for.
 - How Kronos does. Its adapter runs, but the trained weights have not been tried (Task 10).
 - The real slippage. 0.1% is an assumption.
+
+## Commit IDs in the trial log
+
+Before this repository was published, the author's email address was replaced in every commit, which gave each commit a new ID. The code did not change. In `trials.csv`, `aba6c63` is now `b722b21` (P006), and `a30732e` is now `b467945` (P007).
