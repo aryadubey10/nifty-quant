@@ -147,7 +147,7 @@ Tests: `uv run pytest -q` (211 tests, about a minute). With Node.js installed, 1
 
 | Part | Licence |
 |---|---|
-| This code | No licence file yet. Until one is added, others may read it but not reuse it |
+| This code | MIT, see [`LICENSE`](LICENSE). It doesn't cover the parts below, which keep their own licences |
 | Index membership lists, `vendor/pit-universe`, by marketcalls | MIT |
 | TradingView Lightweight Charts, `vendor/lightweight-charts` | Apache 2.0. Keep the TradingView logo on the charts |
 | Daily prices from [eod2_data](https://github.com/BennyThadikaran/eod2_data) | No licence stated, so they're downloaded, never committed. Don't publish `simulator.html` |
