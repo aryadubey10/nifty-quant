@@ -3,13 +3,14 @@ import copy
 import json
 import shutil
 import subprocess
+import sys
 from datetime import date
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from conftest import PROJECT
+from conftest import COMPANIES, PROJECT
 from quant import ETF, engine
 from quant.bear import Bear, Veto, rsi
 from quant.portfolio import s0, s1, s2
@@ -146,3 +147,14 @@ def test_the_page_is_one_file_with_nothing_to_download(doc, tmp_path):
     page = out.read_text()
     assert "/*DATA*/" not in page and '"etf":"NIFTYBEES"' in page
     assert "<script src" not in page and "<link rel=\"stylesheet\"" not in page
+
+
+@needs_node
+def test_the_demo_is_plainly_made_up_and_uses_no_real_company(tmp_path):
+    """The demo is published, so it may hold nothing but invented companies and prices."""
+    r = subprocess.run([sys.executable, str(PROJECT / "tests/demo.py"), str(tmp_path / "demo.html")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    page = (tmp_path / "demo.html").read_text()
+    doc = json.JSONDecoder().raw_decode(page, page.index("const DATA = ") + 13)[0]
+    assert doc["made_up"] is True and set(doc["bars"]) == {*COMPANIES, ETF} and "development" not in doc
+    assert "made up" in doc["source"] and len(doc["check"]) == 2

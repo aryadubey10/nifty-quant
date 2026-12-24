@@ -1,9 +1,18 @@
 [project]
 name = "nifty-quant"
-version = "0.5.0"
+version = "0.6.0"
 description = "An honest research and paper-trading engine for Indian shares"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "aryadubey10"}]
+keywords = ["backtesting", "nse", "nifty50", "paper-trading", "quantitative-finance", "education"]
 requires-python = ">=3.12"
 dependencies = ["numpy>=2.0", "pandas>=2.2", "pyarrow>=17", "requests>=2.32"]
+
+[project.urls]
+Homepage = "https://github.com/aryadubey10/nifty-quant"
+Demo = "https://aryadubey10.github.io/nifty-quant/"
 
 [project.scripts]
 quant = "quant.cli:main"

@@ -1,14 +1,37 @@
 # NIFTY quant simulator
 
-A research and paper-trading engine for Indian shares, with a **browser simulator** that replays recent weeks of real NSE prices using made-up money. You can watch every buy and sell on a TradingView-style chart, change the strategy's settings, and see the result change at once.
+[![tests](https://github.com/aryadubey10/nifty-quant/actions/workflows/tests.yml/badge.svg)](https://github.com/aryadubey10/nifty-quant/actions/workflows/tests.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
+Test a trading idea on Indian shares **honestly**: with real charges, the companies that were in the index at the time, and a record of every idea that failed. Then watch it trade, day by day, in your browser, with pretend money.
+
+### [▶ Try the demo in your browser](https://aryadubey10.github.io/nifty-quant/)
+
+Nothing to install. The demo runs the real engine on invented companies and prices, because real prices may not be republished.
+
+[![The simulator, showing buys and sales on a price chart](docs/demo.png)](https://aryadubey10.github.io/nifty-quant/)
 
 It never places an order. It's a learning project, not investment advice.
 
-**Where it stands (December 2026): nothing here has beaten simply holding the NIFTY 50 ETF, NIFTYBEES.** From 2017 to 2021, holding made 16.2% a year, the ten-share model strategy 16.8% and the trend strategy 12.3%. That small lead is within luck, and tax reverses it: about 14.1% a year for the model strategy against 16.1% for holding. Both strategies had smaller worst falls (about 20% against 35%). The strategies, the training data and the test data are explained in [`src/quant/README.md`](src/quant/README.md).
+## Why this exists
+
+A beginner's backtest nearly always looks wonderful, and is nearly always wrong. It tests only companies that survived, forgets the charges, or quietly tries fifty ideas and shows the best one. Each of those mistakes has a guard here that you can read and check:
+
+| The mistake | What this project does about it | See |
+|---|---|---|
+| Testing only today's winners | Uses the companies that were in the NIFTY 50 in each past month: 83 over the years, not today's 50 | [`universe.py`](src/quant/universe.py) |
+| Seeing the future | A model may learn a result only after it has happened, and tests check it by removing the future | [`test_learning.py`](tests/test_learning.py) |
+| Forgetting costs | Charges every Indian delivery fee, and assumes slightly worse prices than the open | [`costs.py`](src/quant/costs.py) |
+| Trying until something looks good | Logs every experiment, limits how many are allowed, and writes down what would kill an idea before testing it | [`trials.csv`](research/trials.csv), [proposals](research/proposals) |
+| Judging on the data you tuned on | Keeps January 2022 to October 2026 locked for one final test. The code refuses to show those years | [`research.py`](src/quant/research.py) |
+| Trusting one program | A second engine, in JavaScript, must give the same trades and the same final value | [`test_simulator.py`](tests/test_simulator.py) |
+
+## The honest result so far
+
+**Nothing here has beaten simply holding the NIFTY 50 ETF, NIFTYBEES.** From 2017 to 2021, holding made 16.2% a year, the ten-share model strategy 16.8% and the trend strategy 12.3%. That small lead is within luck, and tax reverses it: about 14.1% a year for the model strategy against 16.1% for holding. Both strategies had smaller worst falls (about 20% against 35%). Everything that was tried, and why most of it was switched off, is in the [research report](research/REPORT.md). The strategies and the data are explained in [`src/quant/README.md`](src/quant/README.md).
 
 ---
 
-## Run the simulator in five minutes
+## Run it on real prices in five minutes
 
 You need a Mac or Linux computer, Python 3.12 or later, and [uv](https://docs.astral.sh/uv/). Node.js is only needed for the simulator's tests.
 
@@ -139,9 +162,11 @@ Any window after 31 October 2026 works, and so does any window between January 2
 | [`SIMULATOR.md`](SIMULATOR.md) | The simulator in more detail, including how it's built |
 | [`research/REPORT.md`](research/REPORT.md) | Every result so far |
 | [`QUANT_PLAN.md`](QUANT_PLAN.md) | The full build plan and what's left |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to help, and the rules that keep results honest |
+| [`SECURITY.md`](SECURITY.md) | What the program can and can't do, how to keep your token private, and how to report a problem |
 | [`CLAUDE.md`](CLAUDE.md) | Rules Claude Code follows in this repository |
 
-Tests: `uv run pytest -q` (211 tests, about a minute). With Node.js installed, 12 of them check that the browser engine and the Python engine give the same fills and final value.
+Tests: `uv run pytest -q` (227 tests, about a minute). With Node.js installed, 12 of them check that the browser engine and the Python engine give the same fills and final value. They use invented prices, so they need no download.
 
 ## Data and licences
 
@@ -152,5 +177,9 @@ Tests: `uv run pytest -q` (211 tests, about a minute). With Node.js installed, 1
 | TradingView Lightweight Charts, `vendor/lightweight-charts` | Apache 2.0. Keep the TradingView logo on the charts |
 | Daily prices from [eod2_data](https://github.com/BennyThadikaran/eod2_data) | No licence stated, so they're downloaded, never committed. Don't publish `simulator.html` |
 | Kronos (optional, cloned into `third_party/`) | MIT |
+
+**How it was made.** By a student learning markets and programming, together with Claude, Anthropic's AI, which wrote most of the code. That is one reason for the tests, the second engine and the locked years: they check the work, whoever wrote it.
+
+This project isn't connected with NSE, NSE Indices, Upstox, Zerodha or TradingView. Their names belong to them.
 
 Nothing here can place an order, and no bot may touch a broker's login, app or website. Keep any `UPSTOX_TOKEN` in `.env`, which git ignores.

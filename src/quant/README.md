@@ -170,7 +170,7 @@ uv sync
 uv run quant data import-community      # free prices, about a minute
 uv run quant data update                # or: the same plus Upstox's newest days, with UPSTOX_TOKEN in .env
 uv run quant data verify                # missing days and unexplained jumps
-uv run pytest -q                        # 211 tests
+uv run pytest -q                        # 227 tests
 ```
 
 **Look at the strategies**

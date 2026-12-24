@@ -2,7 +2,9 @@
 
 `simulator.html` replays the past month with real NSE prices and made-up money. It shows every buy and sell on the chart, and what each one made or lost. Open it by double-clicking. It needs no internet and no installation.
 
-![The simulator](docs/simulator.png)
+![The simulator, on invented prices](docs/demo.png)
+
+The picture and the [online demo](https://aryadubey10.github.io/nifty-quant/) use invented companies and prices.
 
 ## What the past month showed
 
